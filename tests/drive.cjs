@@ -83,11 +83,13 @@ legacy[4].paint=6;legacy[4].plate='СЕВЕР';
 let saved=JSON.stringify({x:2,y:24,a:0,model:4,fleet:legacy,controlMode:1});
 localStorage.getItem=k=>k==='sever.save4'?saved:null;
 localStorage.setItem=(k,v)=>{if(k==='sever.save4')saved=v};
-restoreDrive();assert.equal(model,4);assert.equal(fleet[4].plate,'СЕВЕР');
+restoreDrive();assert.equal(fuel7,100);assert.equal(model,4);assert.equal(fleet[4].plate,'СЕВЕР');
 assert.equal(fleet[4].paint,6);assert.equal(fleet[4].neon,0);
 assert.equal(fleet[5].spoiler,2);
-ready=true;model=5;fleet[5].neon=2;saveDrive();
+saved=JSON.stringify({...JSON.parse(saved),fuel7:0});restoreDrive();assert.equal(fuel7,100);
+ready=true;model=5;fuel7=35;fleet[5].neon=2;saveDrive();
 model=0;fleet[5].neon=0;restoreDrive();
-assert.equal(model,5);assert.equal(fleet[5].neon,2);
+assert.equal(model,5);assert.equal(fleet[5].neon,2);assert.equal(fuel7,35);
+fuel7=0;saveDrive();fuel7=100;restoreDrive();assert.equal(fuel7,0);
 console.log('OK: v6 save migration, M3 GTR, sprint, wash, fuel, vista, parking, lake meet, lamp and traffic light impacts, spawns, chain collision, side impact, player immunity, pursuit, drift, turbo');
 `,game,{timeout:15000})
