@@ -213,6 +213,11 @@ function drawSignals(){
  }
 }
 function pedestrian(x,y,h,kind,j,f){
+ const dx=x-pos.x,dy=y-pos.y,d=hypot(dx,dy);
+ if(d<5&&d>.01&&hypot(pos.vx,pos.vy)>2){
+  const skip=smooth01((5-d)/3)*1.62;
+  x+=dx/d*skip;y+=dy/d*skip;f=floor(16*seconds)%12
+ }
  if(!visible(x,y,4))return;
  local(x,y);sprite(art.shadow,.14,.12,1.2,1.5,.66);
  flat(x,y);g.globalAlpha=.87;g.drawImage(art.crowd,f*96,(kind*4+j)*96,96,96,-1.15*h,-1.91*h,2.3*h,2.3*h);g.globalAlpha=1
@@ -295,6 +300,6 @@ function birds(){
 // Objects with a real footprint, leaving the full corner pavement open.
 for(const b of stops)addSolid(b.x,b.y,1.42,5.25);
 for(const o of objects){
- if(o.t===0)addSolid(o.x,o.y,.43*o.size,.43*o.size);
+ if(o.t===0)addSolid(o.x,o.y,.43*o.size,.43*o.size,null,o);
  if(o.t===1)addSolid(o.x,o.y,.16,.16,o)
 }

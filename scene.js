@@ -88,7 +88,15 @@ async function start(){
    c.putImageData(data,0,0)
   })
  }
- restoreDrive();ready=true;if(location.hash==="#lake")toSpot(...dests[20].slice(1));info();$('load').hidden=true;requestAnimationFrame(frame)
+ restoreDrive();ready=true;
+ addEventListener('hashchange',()=>{if(!studioMode)openLink7()});
+ openLink7();info();$('load').hidden=true;requestAnimationFrame(frame)
+}
+function openLink7(){
+ if(location.hash==='#gtr'){
+  setPause(true);$('menu').hidden=true;$('garage').hidden=false;preview=5;showroom()
+ }
+ const target={lake:20,winter:21,view:22,parking:23,forest:24,race:25,pass:26,fuel:27}[location.hash.slice(1)];if(Number.isInteger(target))toSpot(...dests[target].slice(1))
 }
 const propCells=new Map();
 for(const o of objects){
@@ -201,7 +209,7 @@ function tileGround(){
   if(!visible(p.x,p.y,16))continue;
   g.drawImage(art.cross,p.x-9.04,p.y-9.04,18.08,18.08)
  }
- frozenStreets();drawProvince();districts6();base();
+ frozenStreets();drawProvince();districts6();ground7();base();
  for(const cell of localProps(R+34))for(let o of cell){
   if(!visible(o.x,o.y,30))continue;
   if(o.t===0)sprite(art.shadow,o.x+.6,o.y+.85,o.size*10,o.size*10,.69);
@@ -406,6 +414,7 @@ function beams(c,main){
  g.globalCompositeOperation='source-over'
 }
 function drawCar(c,main){
+ if(c.freight)return truck7(c);
  if(c.bus)return busBody(c);
  if(c.special==='plow')plowBlade(c);
  const k=main?1.06:.966;
@@ -439,7 +448,7 @@ function drawCar(c,main){
    sprite(art.red,d*.68*k,2.41*k,.76,.26,.7)
   }else sprite(art['aura0'],d*.728*k,-2.32*k,1.59,1.22,.84)
  }
- addLights(c,main);g.globalCompositeOperation='source-over';carExtras(c);livery6(c)
+ addLights(c,main);g.globalCompositeOperation='source-over';carExtras(c);livery6(c);custom7(c,main)
 }
 // The orthographic scene is static between car passes. Cache world-space squares
 // with an overlap so subpixel camera motion never exposes tile edges.
@@ -511,7 +520,7 @@ function streetLayers(active){
  for(const c of parked)if(visible(c.x,c.y,7))queue.push({depth:c.x*ss+c.y*cs,car:c});
  for(const c of [...active,pos])queue.push({depth:c.x*ss+c.y*cs,car:c});
  for(const b of stops)if(visible(b.x,b.y,10))queue.push({depth:b.x*ss+b.y*cs,stop:b});
- queueLake(queue);queue.sort((a,b)=>a.depth-b.depth);
+ props7(queue);queueLake(queue);queue.sort((a,b)=>a.depth-b.depth);
  for(const item of queue){
   if(item.show){item.show();continue}
   if(item.vent){ventSteam(item.vent);continue}
@@ -519,7 +528,7 @@ function streetLayers(active){
   if(item.car){drawCar(item.car,item.car===pos);continue}
   if(item.stop){drawStops([item.stop]);passengers(item.stop);continue}
   const o=item.prop;
-  if(o.t===2||o.t===8){drawBlock(o,houseOpacity(o))
+  if(o.t===2||o.t===8){drawBlock(o,houseOpacity(o));neonShop7(o)
   }else if(o.t===0){
    const dx=o.x-pos.x,dy=o.y-pos.y,front=dx*ss+dy*cs;
    const shade=front>0&&front<o.size*13&&abs(dx*cs-dy*ss)<o.size*2.7;
@@ -549,11 +558,11 @@ function scene(){
  for(const f of iceFields)if(visible(f.x,f.y,9)){
   local(f.x,f.y,f.a);sprite(art.slick,0,0,3.8,14,.62*freeze)
  }
- lakeGround();street6(active);localLife(active);festival();
- for(let c of active)if(c.special!=='meet'||c.y%3<1)beams(c,false);
+ weather7(active);lakeGround();street6(active);localLife(active);festival();
+ for(let c of active)if(c.special!=='meet'||abs(c.x-612)>34&&c.y%3<1)beams(c,false);
  beams(pos,true);barriers();
  drawSignals();drawWalkers();exhaust(active);wheelDust(active);
- streetLayers(active);sparks5();air6();airport();for(const b of billboards)board(...b);scattering();
+ streetLayers(active);extra7();sparks5();air6();airport();for(const b of billboards)board(...b);scattering();
  base();
  for(let p of spray){
   let t=seconds-p.t;if(t<0||t>1.3)continue;let s=(t*2.7+.37)*p.s;
@@ -651,8 +660,8 @@ function frame(ms){
   cameraStep(dt);saveMoment()
  }else if(studioMode==='replay')replayStep(dt);
  if(!paused||resized||studioMode==='replay'){
-  sc=renderScale();scene();birds();snowAir(paused&&studioMode!=='replay'?0:dt);atmosphere();
-  finishLight();shoreTalk();if(studioMode==='photo')photoGrade();
+  sc=renderScale();scene();birds();if(!garage7(pos.x,pos.y))snowAir(paused&&studioMode!=='replay'?0:dt);atmosphere();
+  finishLight();shoreTalk();vista7();if(studioMode==='photo')photoGrade();
   present();resized=false;
   if(capture||writer)captureFrame();
   if(!paused&&(mapTime-=dt)<=0){info();updateSound();mapTime=.082}

@@ -300,3 +300,33 @@ body.sideways{--safe-top:env(safe-area-inset-right,0px);--safe-bottom:env(safe-a
  #citymap #chart{width:26vmax}
  #hud nav{gap:4px}
 }
+#places7,#event7{color:#ffe1a3;background:#30261de0;border-color:#ffc78b70;font-size:13px;font-weight:600;padding:8px 13px}
+#event7{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--safe-top) + 10px);max-width:39%;min-height:36px}
+#hud #event7:active{transform:translateX(-50%) scale(.97)}
+#hud:has(#event7:not([hidden])) #dashInfo{display:none}
+#citymap #spots button:last-child{color:#fff;background:var(--glass);border:var(--bd)}
+#citymap #spots button:nth-child(22){color:#ffe1a3}
+#citymap .maphead{gap:7px}
+#garage #tuneGrid button{min-width:0}
+@media(max-height:540px),(max-width:540px){
+ #event7{font-size:11px;padding:5px 8px;max-width:30%;top:calc(var(--safe-top) + 6px)}
+ #hud:has(#event7:not([hidden])) .street{display:none}
+ #garage #tuneGrid button{font-size:12px;padding:4px}
+ #citymap .maphead h2{display:none}
+ #citymap #mapPage{margin-left:0}#exitMap{margin-left:auto}
+}
+@media(max-height:380px),(max-width:380px){
+ #event7{top:calc(var(--safe-top) + 48px);max-width:55%}
+ #hud:has(#event7:not([hidden])) #score6{top:calc(var(--safe-top) + 85px)}
+}
+#garage #tuneGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#garage #tuneGrid button{line-height:1.16;font-size:12px;padding:8px 2px}
+#garage #tuneGrid small{font-size:10px}
+@media(max-height:400px),(max-width:400px){
+ #garage #tuneGrid{gap:4px}#garage .workshop{gap:9px}
+ #garage #tuneGrid button{font-size:11px;padding:5px 1px}
+ #garage #tuneGrid small{font-size:9px}
+ #modelName{font-size:13px}
+ #garage #paints{gap:4px}#garage #paints button{width:20px;height:20px}
+ #garage #reg{margin-top:5px}
+}

@@ -81,7 +81,7 @@ function drawBlock(o,alpha){
    prism(x+s*5,y,1,1.4,3.6,'#acb8ca','#ddd');
    prism(x+s*5,y+1,1.4,.85,1.9,'#b7492f','#eee')
   }
-  prism(x,y,w,d,.65,'#ed7241','#95b3d2',3.65);
+  g.save();if(near7(x,y,11))g.globalAlpha=.16;prism(x,y,w,d,.65,'#ed7241','#95b3d2',3.65);g.restore();
   local(x,y);g.globalCompositeOperation='lighter';sprite(art.warm,0,0,31,20,.46);g.globalCompositeOperation='source-over';return
  }else{
   g.globalAlpha=alpha;

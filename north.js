@@ -11,7 +11,7 @@ $('hot').onclick=()=>{hot6=!hot6;hotLabel6();calm6();try{localStorage.setItem('s
 $('special6').onclick=()=>{
  if($('special6').textContent==='В центр')return spotPage(false);
  suburbs=false;$('mapPage').textContent='За город →';$('special6').textContent='В центр';
- Array.from($('spots').querySelectorAll('button')).forEach((b,i)=>b.hidden=i<15)
+ Array.from($('spots').querySelectorAll('button')).forEach((b,i)=>b.hidden=i<15||i>20)
 };
 $('hide6').onclick=()=>{$('switches').hidden=true;document.body.classList.toggle('bare6')};
 addEventListener('keydown',e=>{if(e.code==='KeyV'&&!e.repeat&&!paused&&!studioMode&&!e.ctrlKey&&!e.metaKey)$('hide6').click()});
@@ -284,6 +284,9 @@ function map6(ctx,full){
  ctx.fillStyle='#50647b';ctx.fillRect(-580,458,80,115);
  ctx.fillRect(-548,338,16,120);ctx.fillRect(-239,622,16,48);
  ctx.fillRect(426,395,237,16);ctx.fillRect(475,338,16,65);ctx.fillRect(615,338,16,65);
+ for(const [x,y,u,v] of [[197,-672,197,-520],[-540,-336,-540,-545],[-775,-500,-730,-500],[612,-166,672,-166]]){
+  ctx.strokeStyle='#637e96';ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke()
+ }
  for(const c of patrol6)if(c.active&&!c.wreck){
   ctx.fillStyle='#ed6b76';ctx.beginPath();ctx.arc(c.x,c.y,full?14:4,0,TAU);ctx.fill()
  }
@@ -369,7 +372,7 @@ function sound6(t){
  if(pan.pan)set(pan.pan,side);
  set(water.gain,max(0,1-abs(pos.x-126)/41)*.116);
  set(crunch.gain,min(abs(pos.speed)/14,1)*(.04+.29*roadSlip6())*(.7+.3*cos(distance*4)));
- set(amount.gain,max(0,1-hypot(pos.x+540,pos.y-510)/69,inTunnel6()?.95:0)*.32)
+ set(amount.gain,max(0,1-hypot(pos.x+540,pos.y-510)/69,inTunnel6()||garage7(pos.x,pos.y)?.95:0)*.32)
 }
 function inTunnel6(){return abs(pos.x+540)<8.7&&pos.y>376&&pos.y<435}
 for(const side of [-1,1])for(let y of [386,406,426])addSolid(-540+side*9.15,y,1.15,20);

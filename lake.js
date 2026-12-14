@@ -109,7 +109,7 @@ const shoreLines=[
 ];
 function shoreTalk(){
  if(!near(-231,586,38)||abs(pos.speed)>5||studioMode||document.body.classList.contains('bare6'))return;
- const [i,msg]=shoreLines[floor(seconds/4)%shoreLines.length],o=guests[i],t=seconds%4;
+ const [i,msg]=seconds<cheer7?[2,'Вот это угол!']:shoreLines[floor(seconds/4)%shoreLines.length],o=guests[i],t=seconds%4;
  if(hypot(pos.x-o.x,pos.y-o.y)>21||!visible(o.x,o.y,-3)||t>3.1)return;
  const x=X(o.x,o.y),y=Y(o.x,o.y,2)-16*dpr;
  g.save();g.resetTransform();g.translate(x,y);g.scale(dpr,dpr);

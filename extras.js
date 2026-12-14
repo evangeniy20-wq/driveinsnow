@@ -1,17 +1,19 @@
 'use strict';
-const models=[['Север S','Седан',210],['Стрела R','Купе',310],['Волна','Универсал',180],['Тайга','Внедорожник',260],['Буран','Пикап',245]];
+const models=[['Север S','Седан',210],['Стрела R','Купе',310],['Волна','Универсал',180],['Тайга','Внедорожник',260],['Буран','Пикап',245],['BMW M3 GTR','E46 · V8',450]];
 const palette=[['Лазурь','#4976c6'],['Рубин','#e54245'],['Фарфор','#ecf6ff'],['Графит','#333849'],['Мёд','#ffa441'],['Хвоя','#36b98f'],['Сирень','#b398f6']];
-const lensNames=['Кино','Плавная','Фикс.','Дрон','Погоня'];
-const fleet=models.map((m,i)=>({power:1,drive:[1,1,0,2,2][i],suspension:i===1?2:1,clearance:i>2?2:1,wheels:0,spoiler:0,glass:0,esp:i!==1,paint:[0,1,2,5,4][i],plate:'С77'+(7-i)+'ЕВ77'}));
+const lensNames=['Кино','Плавная','Фикс.','Дрон','Погоня','Режиссёр'];
+const fleet=models.map((m,i)=>({camber:0,kit:0,voice:0,neon:0,power:1,drive:[1,1,0,2,2][i],suspension:i===1?2:1,clearance:i>2?2:1,wheels:0,spoiler:0,glass:0,esp:i!==1,paint:[0,1,2,5,4][i],plate:'С77'+(7-i)+'ЕВ77'}));
+Object.assign(fleet[5],{drive:1,paint:0,esp:false,clearance:0,spoiler:2,voice:1,plate:'М333ВМ77'});
 let model=0,engine=true,high=false,blink=0,preview=0,settled=0,shiftDip=0,lastGear=0,pitchMotion=0,rollMotion=0,rollRate=0,pitchRate=0;
 const carArt=new Map();
 const powerOf=i=>round(models[i][2]*[.78,1,1.36][fleet[i].power]);
-function thrust(){return (.32+powerOf(model)/309)*[1,.9,.98,.71,.69][model]*[.95,1,1.05][fleet[model].drive]}
+function thrust(){return (.32+powerOf(model)/309)*[1,.9,.98,.71,.69,.88][model]*[.95,1,1.05][fleet[model].drive]}
 function frameCar(idx,i){
- const f=fleet[i],key=[i,idx,f.paint,f.glass].join('/');
+ const f=fleet[i],key=[i,idx,f.paint,f.glass,f.spoiler].join('/');
  if(carArt.has(key))return carArt.get(key);
- const n=i?170:256;
+ const n=i===5?320:i?170:256;
  const tile=surface(n,n,c=>{
+  if(i===5)return gtr7(c,idx*TAU/100,f);
   c.drawImage(i?art['model'+i]:art.sedan,idx%10*n,floor(idx/10)*n,n,n,0,0,n,n);
   if(!f.paint&&!f.glass)return;
   const image=c.getImageData(0,0,n,n),pixels=image.data;
@@ -41,19 +43,28 @@ function details(c,i,a,k,snow){
  c.save();c.scale(k,k);
  function place(x,y,z){c.setTransform(matrix);c.translate(u*x-t*y,pitch*(t*x+u*y)-lift*z)}
  const matrix=c.getTransform();
- if(f.spoiler){
-  const z=[1,1,1.52,1.84,1.03][i]+h;
+ if(f.kit){
+  for(const d of [-1,1]){
+   place(d*1.07,0,.24+h);c.transform(u,t*pitch,-t,u*pitch,0,0);
+   c.fillStyle='#111827';c.fillRect(-.092,-2.14,.184,4.32);
+   c.fillStyle=palette[f.paint][1];c.fillRect(-.08,-1.16,.16,2.32);
+   if(f.kit===2)for(const y of [-1.52,1.52])c.fillRect(-.16,y-.47,.32,.94)
+  }
+  place(0,2.37,.18);c.transform(u,t*pitch,-t,u*pitch,0,0);c.fillStyle='#121923';c.fillRect(-1.11,0,2.22,.16)
+ }
+ if(f.spoiler&&!(i===5&&f.spoiler===2)){
+  const z=[1,1,1.52,1.84,1.03,.94][i]+h;
   if(f.spoiler===2)for(let s of [-1,1]){
    place(s*.68,2,z);c.fillStyle='#192334';c.fillRect(-.055,-.23,.11,.29)
   }
   place(0,2.1,z+(f.spoiler===2?.29:0));c.transform(u,t*pitch,-t,u*pitch,0,0);
   c.fillStyle='#111722';c.fillRect(-1.04,-.15,2.08,.29);c.fillStyle='#8794a2';c.fillRect(-1.04,.09,2.08,.044)
  }
- if(f.wheels&&abs(t)>.2)for(let y of [-1.46,1.48]){
+ if((f.wheels||f.camber)&&abs(t)>.2)for(let y of [-1.46,1.48]){
   place(side*1.01,y,.34);
-  c.transform(-t,u*pitch,0,lift,0,0);
+  c.transform(-t,u*pitch,side*u*f.camber*.16,lift+abs(t)*f.camber*.045,0,0);
   c.fillStyle='#111b2b';c.beginPath();c.arc(0,0,.279,0,TAU);c.fill();
-  c.strokeStyle=['','#d9e3ed','#e4ae58','#4e596d'][f.wheels];c.lineWidth=.041;
+  c.strokeStyle=['#838998','#d9e3ed','#e4ae58','#4e596d'][f.wheels];c.lineWidth=.041;
   c.stroke();
   for(let n=0;n<6;n++){c.rotate(PI/3);c.fillStyle=c.strokeStyle;c.fillRect(-.023,-.243,.046,.255)}
  }
@@ -63,7 +74,7 @@ function details(c,i,a,k,snow){
   c.textAlign='center';c.font='bold .154px Arial';c.fillStyle='#101829';c.fillText(f.plate,0,.06,.77)
  }
  if(snow>.01){
-  place(0,.27,[1.49,1.37,1.68,2.06,1.71][i]+h);
+  place(0,.27,[1.49,1.37,1.68,2.06,1.71,1.48][i]+h);
   c.transform(u,pitch*t,-t,pitch*u,0,0);c.globalAlpha=snow*.91;c.fillStyle='#d5e6f4';
   c.beginPath();c.ellipse(0,0,.78,i===2||i===3?1.46:.73,0,0,TAU);c.fill();
   for(let n=0;n<55;n++){c.beginPath();c.arc(.73*sin(23*n),cos(n*3.1)*.71,.075,0,TAU);c.fill()}
@@ -93,6 +104,7 @@ function addLights(c,main){
  }
 }
 const options={
+ camber:['Развал',['Завод','−4°','−9°']],kit:['Обвес',['Завод','Спорт','Широкий']],neon:['Подсветка',['Нет','Лёд','Рубин','Янтарь']],voice:['Выхлоп',['Завод','Бас','Турбо']],
  spoiler:['Спойлер',['Нет','Кромка','Спорт']],glass:['Тонировка',['Нет','Дымка','Графит']],
  power:['Двигатель',['','','']],drive:['Привод',['Передний','Задний','Полный']],wheels:['Диски',['Заводские','Хром','Бронза','Графит']],
  clearance:['Клиренс',['Низкий','Стандарт','Высокий']],esp:['Стабилизация',['Выкл','Вкл']],suspension:['Подвеска',['Мягкая','Комфорт','Спорт']]
@@ -100,10 +112,12 @@ const options={
 function showroom(){
  const f=fleet[preview],c=$('showcase').getContext('2d');
  c.resetTransform();c.clearRect(0,0,540,230);
- c.translate(270,140);c.scale(81,81);c.rotate(-.015);
+ const zoom=preview===5?52:81;c.translate(270,preview===5?145:140);c.scale(zoom,zoom);c.rotate(-.015);
  c.drawImage(art.shade,-2.62,-.69,5.24,1.57);
- c.drawImage(frameCar(18,preview),-3.2,-3.8-.105*(f.clearance-1),6.4,6.4);
- details(c,preview,18*TAU/100,1,0);
+ if(f.neon){c.save();c.globalAlpha=.72;c.drawImage(neon7(f),-3,-1.5,6,3);c.restore()}
+ const heading=preview===5?38:18;
+ c.drawImage(frameCar(heading,preview),-3.2,-3.8-.105*(f.clearance-1),6.4,6.4);
+ details(c,preview,heading*TAU/100,1,0);
  $('modelName').textContent=models[preview][0];$('modelType').textContent=models[preview][1]+' · '+powerOf(preview)+' л. с.';
  $('plate').value=f.plate;
  for(const [id,[label,values]] of Object.entries(options)){
@@ -119,15 +133,15 @@ for(const [id,[,values]] of Object.entries(options))$(id).onclick=()=>{
  const f=fleet[preview];f[id]=id==='esp'?!f[id]:(f[id]+1)%values.length;showroom()
 };
 $('openGarage').onclick=()=>{$('garage').hidden=false;$('menu').hidden=true;preview=model;showroom()};
-$('prev').onclick=()=>{preview=(preview+4)%5;showroom()};
-$('next').onclick=()=>{preview=(preview+1)%5;showroom()};
+$('prev').onclick=()=>{preview=(preview+models.length-1)%models.length;showroom()};
+$('next').onclick=()=>{preview=(preview+1)%models.length;showroom()};
 $('plate').oninput=e=>{fleet[preview].plate=e.target.value=e.target.value.toUpperCase().replace(/[^А-ЯЁA-Z0-9 -]/g,'').slice(0,9)};
 $('closeGarage').onclick=()=>setPause(true);
 $('takeCar').onclick=()=>{model=preview;engine=true;toSpot(pos.x,pos.y,pos.a);announce(models[model][0]+' · '+powerOf(model)+' л. с.')};
 $('help').onclick=()=>$('tips').hidden=!$('tips').hidden;
 let suburbs=false;
 function spotPage(flag){
- $('special6').textContent='Места 6.1';suburbs=flag;$('mapPage').textContent=flag?'← В центре':'За город →';
+ $('special6').textContent='Ещё';suburbs=flag;$('mapPage').textContent=flag?'← В центре':'За город →';
  $('spots').querySelectorAll('button').forEach((b,i)=>b.hidden=i!==20&&(i>=15||(i>=7)!==flag))
 }
 $('mapPage').onclick=()=>spotPage(!suburbs);
@@ -146,7 +160,7 @@ $('traction').onclick=()=>{fleet[model].esp=!fleet[model].esp;dashboardInfo()};
 for(const [id,val] of [['indL',-1],['hazard',2],['indR',1]])$(id).onclick=()=>{blink=blink===val?0:val;dashboardInfo()};
 function update(dt){
  const v=pos.speed,config=fleet[model],stiff=[5.7,8.5,12][config.suspension];
- action5(dt);driveStep(dt);northStep(dt);
+ action5(dt);driveStep(dt);northStep(dt);winterStep(dt);
  const accel=clamp((pos.speed-v)/dt,-12,10);
  const roll=pos.steer*clamp(pos.speed/11,-1,1)*(1+.25*(config.clearance-1))*8/stiff;
  const rate=stiff*stiff;
@@ -184,6 +198,7 @@ for(const t of arteries){
 }
 function serviceTraffic(dt){
  for(const c of service){
+  if(c.special==='road'&&((c.route.y===-840&&c.route.horizontal)||(race7&&c.route.x===-420&&c.route.y===-840))){c.active=false;continue}
   if(c.circuit5||c.wreck||c.dispatch6)continue;
   let x=c.sx,y=c.sy;
   if(c.special==='road'){
@@ -299,7 +314,7 @@ $('track').onclick=()=>$('radio').click();
 $('import').onclick=()=>$('audioFile').click();
 $('audioFile').onchange=e=>{
  const files=Array.from(e.target.files||[]);if(!files.length)return;
- for(const old of stations.splice(3))URL.revokeObjectURL(old[2]);
+ for(const old of stations.splice(4))URL.revokeObjectURL(old[2]);
  for(const file of files)stations.push([file.name.replace(/\.[^.]*$/,''),'',URL.createObjectURL(file)]);
- station=2;$('radio').click();e.target.value=''
+ station=3;$('radio').click();e.target.value=''
 };

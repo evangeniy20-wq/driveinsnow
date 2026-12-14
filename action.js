@@ -98,7 +98,7 @@ for(const [x,y,w,h] of [[0,0,84,84],[-168,84,84,84],[252,-168,84,84],[84,0,84,84
 }
 for(const c of runners5)c.convoy=runners5.filter(other=>other.circuit5===c.circuit5);
 function action5(dt){
- cool5=max(0,cool5-dt);turbo5=engine&&held.boost&&!held.back&&!cool5&&!cruise;
+ cool5=max(0,cool5-dt);turbo5=engine&&fuel7>0&&held.boost&&!held.back&&!cool5&&!cruise;
  charge5=clamp(charge5+dt*(turbo5?-.25:.105),0,1);
  if(!charge5)cool5=3;
  stepWrecks(dt);
@@ -109,7 +109,8 @@ function action5(dt){
   const turn=sin(to.a-from.a),cop=c.group===2;
   const L=c.circuit5[c.circuit5.length-1].d;let gap=100;
   for(const other of c.convoy)if(other!==c&&!other.wreck)gap=min(gap,((other.progress-c.progress)%L+L)%L);
-  const target=min(max(0,(gap-6)*1.5),avoidPlayer(c),(cop?15.7:16.5+sin(seconds*.71+c.group))*(1-.39*abs(turn))*(1-.33*(c.damage||0)));
+  const burst=!cop&&((seconds+abs(c.circuit5[0].x)*.31)%42)<13;
+  const target=min(max(0,(gap-6)*1.5),avoidPlayer(c),(cop?15.7:burst?24:16.5+sin(seconds*.71+c.group))*(1-.39*abs(turn))*(1-.33*(c.damage||0)));
   c.braking=target<c.v-.9;c.v+=clamp(target-c.v,-13*dt,4*dt);
   c.progress+=dt*c.v;
   const next=routePoint5(c,c.progress);

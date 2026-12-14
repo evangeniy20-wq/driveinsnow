@@ -52,7 +52,15 @@ for(const x of [454,496,616,652]){
 }
 for(let j of [-1,1])site(-540+j*49,514,17,56,8,'depot');
 billboards.push([483,390,'ТЭЦ • 06'],[-540,478,'ДРИФТ'],[-240,639,'ЛЁД']);
-function cleared6(x,y){return hypot((x+231)*.85,y-545)<94||abs(x+231)<14&&y>544&&y<672||x>430&&x<671&&y>340&&y<461||abs(x+540)<59&&y>452&&y<576||abs(x+540)<13&&y>331&&y<510}
+for(const x of [-560,-540,-520])site(x,-562,11,10,5,'hut');
+function zone7(x,y){
+ if(abs(x-197)<36&&abs(y+520)<38)return 'Площадь звезды';
+ if(abs(x-612)<37&&abs(y+166)<31)return 'Паркинг −1';
+ if(abs(x+540)<40&&abs(y+546)<37)return 'Лесной приют';
+ if(abs(x+730)<18&&abs(y+500)<16)return 'Огни города';
+ return ''
+}
+function cleared6(x,y){return !!zone7(x,y)||abs(x-197)<10&&y>-672&&y<-527||abs(x+540)<10&&y>-545&&y<-336||abs(y+166)<10&&x>610&&x<672||abs(y+500)<10&&x>-778&&x<-730|| hypot((x+231)*.85,y-545)<94||abs(x+231)<14&&y>544&&y<672||x>430&&x<671&&y>340&&y<461||abs(x+540)<59&&y>452&&y<576||abs(x+540)<13&&y>331&&y<510}
 function inLot(x,y){
  if(cleared6(x,y))return true;
  return outposts.some(o=>abs(o.x-x)<o.w/2+3&&abs(o.y-y)<o.d/2+3)||x>155&&x<408&&y>540&&y<666||abs(x-railX)<8||abs(x-470)<29&&abs(y+350)<24
@@ -130,6 +138,7 @@ function crossingNow(x,y){
  return abs(x-railX)<28&&railStops.some(r=>abs(y-r)<11&&railPhase(r).closed)
 }
 function region(x,y){
+ if(zone7(x,y))return zone7(x,y);
  if(abs(x+540)<12&&y>370&&y<450)return 'Северный тоннель';
  if(hypot((x+231)*.85,y-545)<97)return y>579?'Замёрзшее озеро':'Ледовый круг';
  if(x>431&&x<671&&y>345&&y<460)return 'Промзона';
@@ -146,3 +155,5 @@ function region(x,y){
 }
 
 dests.push(['Замёрзшее озеро',-231,586,0]);
+
+dests.push(['Площадь звезды',197,-535,PI],['Огни города',-730,-500,-PI/2],['Паркинг −1',613,-166,-PI/2],['Лесной приют',-540,-540,0],['Спринт 400 м',-580,-838,PI/2],['Серпантин',westPass(-612),-612,PI-Math.atan((westPass(-613)-westPass(-611))/2)],['Мойка и АЗС',470,-347,0]);

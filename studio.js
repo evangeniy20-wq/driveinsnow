@@ -42,24 +42,25 @@ function atmosphere(){
 function saveDrive(){
  if(!ready||studioMode)return;
  lastSave=seconds;
- try{localStorage.setItem('sever.save4',JSON.stringify({x:pos.x,y:pos.y,a:pos.a,distance,seconds,model,fleet,
-  engine,high,settled,controlMode,hourMode,far,climate,lens,yaw,railOffset,flightOffset,zoomFactor,station:station<3?station:0,
+ try{localStorage.setItem('sever.save4',JSON.stringify({x:pos.x,y:pos.y,a:pos.a,distance,seconds,model,fleet,fuel7,dirt7,
+  engine,high,settled,controlMode,hourMode,far,climate,lens,yaw,railOffset,flightOffset,zoomFactor,station:station<4?station:0,
   brightness:+$('brightness').value,music:+$('musicLevel').value,car:+$('carLevel').value}))}catch{}
 }
 function restoreDrive(){
  try{
   const p=JSON.parse(localStorage.getItem('sever.save4'));
-  if(p&&Number.isFinite(p.a)&&abs(p.x)<851&&abs(p.y)<851&&p.fleet?.length===5){
+  if(p&&Number.isFinite(p.a)&&abs(p.x)<851&&abs(p.y)<851&&p.fleet?.length>=5){
    if(Number.isFinite(p.brightness))$('brightness').value=p.brightness;
    const num=(v,l,h)=>Number.isFinite(v)?clamp(v,l,h):l;
    pos.x=view.x=p.x;pos.y=view.y=p.y;pos.a=p.a;
-   model=round(num(p.model,0,4));distance=num(p.distance,0,1e10);seconds=lightTime=num(p.seconds,0,1e10);
+   fuel7=num(p.fuel7,0,100);dirt7=num(p.dirt7,0,1);
+   model=round(num(p.model,0,models.length-1));distance=num(p.distance,0,1e10);seconds=lightTime=num(p.seconds,0,1e10);
    fleet.forEach((f,i)=>{
-    const data=p.fleet[i];
+    const data=p.fleet[i];if(!data)return;
     for(const k in f)f[k]=k==='esp'?!!data[k]:k==='plate'?String(data[k]).slice(0,9):round(num(data[k],0,k==='paint'?palette.length-1:options[k][1].length-1))
    });
-   hourMode=round(num(p.hourMode,0,4));controlMode=round(num(p.controlMode,0,2));station=round(num(p.station,0,2));
-   climate=round(num(p.climate,0,5));lens=round(num(p.lens,0,4));far=!!p.far;engine=!!p.engine;high=!!p.high;
+   hourMode=round(num(p.hourMode,0,4));controlMode=round(num(p.controlMode,0,2));station=round(num(p.station,0,3));
+   climate=round(num(p.climate,0,5));lens=round(num(p.lens,0,5));far=!!p.far;engine=!!p.engine;high=!!p.high;
    railOffset=Number.isFinite(p.railOffset)?p.railOffset:0;flightOffset=Number.isFinite(p.flightOffset)?p.flightOffset:0;
    rotateCam(num(p.yaw,-1e7,1e7));zoomFactor=num(p.zoomFactor,.65,1.8);settled=num(p.settled,0,1);
    $('musicLevel').value=num(p.music,0,100);$('carLevel').value=num(p.car,0,100);
@@ -122,7 +123,7 @@ for(const event of ['pointerup','pointercancel','lostpointercapture'])ground.add
  touches.delete(e.pointerId);if(!touches.size)pair=drag=null
 },true);
 function cameraStep(dt){
- follow6(dt);
+ follow6(dt);director7(dt);
  if(lens===3&&touches.size===0&&manualUntil<seconds)rotateCam(yaw+dt*(cruise?.087:.047));
  if(seconds-lastSave>3.5)saveDrive()
 }
@@ -191,7 +192,7 @@ function replayStep(dt){
  for(let k of ['x','y'])pos[k]+=(b.p[k]-a.p[k])*f;
  pos.a+=atan2(sin(b.p.a-a.p.a),cos(b.p.a-a.p.a))*f;
  for(let k of ['x','y','z'])view[k]+=(b.view[k]-a.view[k])*f;
- $('elapsed').textContent=Math.floor(replayClock)+' / '+Math.ceil(duration)+' с';replayClock+=dt
+ $('elapsed').textContent=Math.floor(replayClock)+' / '+Math.ceil(duration)+' с';replayClock+=dt*([a.drift>.32&&a.p.slip>1.5?.38:1,1,.5,.25][slow7])
 }
 $('exposure').oninput=()=>resized=true;
 $('tone').onclick=()=>{

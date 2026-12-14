@@ -6,7 +6,7 @@ let sound=false,audio,motor,wind,rpm,hit,gain;
 const binds={KeyW:'go',ArrowUp:'go',KeyS:'back',ArrowDown:'back',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'slide',ShiftLeft:'boost',ShiftRight:'boost'};
 let drift=0,skidSound,storm=.26,climate=0,lens=0,station=0,radioVersion=0;
 const climates=['Авто','Лёгкий снег','Снегопад','Метель','Ясно','Мокрый снег'];
-const stations=[['Ночь · Lo-fi','midnight'],['Сияние · Ambient','aurora'],['Пульс · Synth','pulse']];
+const stations=[['Ночь · Lo-fi','midnight'],['Сияние · Ambient','aurora'],['Пульс · Synth','pulse'],['Лёд · House','lake']];
 function cycleMode(id,values,k){
  const next=(k+1)%values.length;
  $(id).querySelector('span').textContent=values[next];return next
@@ -66,17 +66,17 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{let k=binds[e.code];if(k){held[k]=false;buttons[k].classList.remove('down')}});
 addEventListener('blur',()=>{clearInput();if(ready&&abs(pos.speed)>1&&!paused)setPause(true)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&ready&&!paused)setPause(true)});
-function setPause(show){if(show)document.body.classList.remove('bare6');
+function setPause(show){if(show){document.body.classList.remove('bare6');panorama=false}
  clearInput();paused=show;$('garage').hidden=$('switches').hidden=true;
  if(ready)saveDrive();
  $('sheet').hidden=!show;$('menu').hidden=!show;$('citymap').hidden=true;
  $('hud').inert=show;
  if(show)$('notice').style.opacity=0;
- if(show)$('trip').textContent='Пройдено '+(distance<1000?floor(distance)+' м':(distance/1000).toFixed(2).replace('.',',')+' км')+(banked6?' · Дрифт '+banked6:'');
+ if(show)$('trip').textContent='Бак '+round(fuel7)+'% · Пройдено '+(distance<1000?floor(distance)+' м':(distance/1000).toFixed(2).replace('.',',')+' км')+(banked6?' · Дрифт '+banked6:'');
  syncMix();
 }
 function toSpot(x,y,a){
- exitRide();resetJourney();
+ exitRide();resetJourney();resetWinter();
  Object.assign(pos,{x,y,a,vx:0,vy:0,steer:0,rev:0,slip:0,speed:0});
  view.x=x;view.y=y;traces.length=0;spray.length=0;
  resetLocalTraffic(x,y);
@@ -84,7 +84,7 @@ function toSpot(x,y,a){
 }
 $('stop').onclick=()=>setPause(true);
 $('resume').onclick=()=>setPause(false);
-$('new').onclick=()=>{for(const l of [...lamps,...signals])delete l.fall;distance=0;seconds=lightTime=0;blink=0;engine=true;zoomFactor=1;rotateCam(.754);toSpot(...dests[0].slice(1))};
+$('new').onclick=()=>{for(const l of [...lamps,...signals])delete l.fall;fuel7=100;dirt7=0;distance=0;seconds=lightTime=0;blink=0;engine=true;zoomFactor=1;rotateCam(.754);toSpot(...dests[0].slice(1))};
 $('rescue').onclick=()=>{
  if(max(abs(pos.x),abs(pos.y))>429&&!pavedForest()){
   const best=dests.slice(7).sort((a,b)=>hypot(a[1]-pos.x,a[2]-pos.y)-hypot(b[1]-pos.x,b[2]-pos.y))[0];
@@ -116,7 +116,7 @@ function initSound(){
  let src=audio.createBufferSource();src.buffer=buffer;src.loop=true;src.start();
  function noise(f){let g=audio.createGain(),filter=audio.createBiquadFilter();filter.type='lowpass';filter.frequency.value=f;
  src.connect(filter);filter.connect(g);g.gain.value=0;g.connect(gain);return g}
- skidSound=noise(4200);wind=noise(1650);hit=noise(370);ambientInit(noise)
+ skidSound=noise(4200);wind=noise(1650);hit=noise(370);ambientInit(noise);voices7()
 }
 // The first gesture unlocks the soundtrack. Use a single looping source
 // with independent gains so pausing and camera changes cannot restart it.
@@ -173,8 +173,8 @@ for(const button of ['takeCar','rescue','new','tour'])$(button).addEventListener
 function updateSound(){
  if(!sound||!audio)return;
  const t=audio.currentTime;
- ambientTick(t);
- for(const {w,scale} of motor)w.frequency.setTargetAtTime((([37,43,33,28,31][model]+pos.rev*[99,125,94,78,82][model])*(1-shiftDip*.31))*scale,t,.075);
+ ambientTick(t);mix7(t);
+ for(const {w,scale} of motor)w.frequency.setTargetAtTime((([37,43,33,28,31,53][model]+pos.rev*[99,125,94,78,82,149][model])*(1-shiftDip*.31))*[1,.74,1.24][fleet[model].voice]*scale,t,.075);
  skidSound.gain.setTargetAtTime(drift*min(.58,pos.slip*.092),t,.06);
  rpm.gain.setTargetAtTime(engine?(held.go||drift>.4?.43:.19)*(1-shiftDip*.6):0,t,.075);
  wind.gain.setTargetAtTime(.017+abs(pos.speed)*.009+min(pos.slip*.1,.39),t,.08)
@@ -186,10 +186,10 @@ function impact(v){
 }
 // Fixed geometry indexed by world cells. The pavement is a driving surface.
 const solids=new Map();
-function addSolid(x,y,w,d,pole){
+function addSolid(x,y,w,d,pole,tree){
  const key=floor(x/32)+','+floor(y/32);
  if(!solids.has(key))solids.set(key,[]);
- solids.get(key).push({x,y,hx:w*.5,hy:d*.5,pole})
+ solids.get(key).push({x,y,hx:w*.5,hy:d*.5,pole,tree})
 }
 const walls=houses.filter(b=>b.x!==-20.8).map(b=>({x:b.x,y:b.y,hx:b.w*.5+.2,hy:b.d*.5+.2}));
 // The gap between these two adjoining buildings is narrower than the car.
@@ -215,6 +215,7 @@ function blockContact(p,b,c,s){
  const f=hw+b.hx*x+b.hy*y-abs(u),h=hl+b.hx*y+b.hy*x-abs(v);
  if(f<=0||h<=0)return;
  const m=min(a,e,f,h),gap=m+.001;
+ if(p===pos&&b.tree&&hypot(p.vx,p.vy)>3)shake7(b.tree);
  if(b.pole){
   const [nx,ny]=m===a?[Math.sign(dx),0]:m===e?[0,Math.sign(dy)]:m===f?[Math.sign(u)*c,Math.sign(u)*s]:[-Math.sign(v)*s,Math.sign(v)*c];
   if(breakPole(b.pole,p,-nx*p.vx-ny*p.vy))return
@@ -233,7 +234,7 @@ function curbs(p){
  }
  if(crossingNow(p.x,p.y)&&abs(p.x-railX)<9.6)slideWall(p,p.x<railX?-1:1,0,9.6-abs(p.x-railX));
  if(abs(p.x-railX)<5&&abs(trainY()-p.y-42)<52)blockContact(p,{x:railX,y:trainY()-42,hx:1.75,hy:49},c,s);
- localTrees(p.x,p.y,3,o=>{if(abs(o.x-p.x)<3&&abs(o.y-p.y)<3)blockContact(p,{x:o.x,y:o.y,hx:.18,hy:.18},c,s)});
+ localTrees(p.x,p.y,3,o=>{if(abs(o.x-p.x)<3&&abs(o.y-p.y)<3)blockContact(p,{x:o.x,y:o.y,hx:.18,hy:.18,tree:o},c,s)});
  const ix=floor(p.x/32),iy=floor(p.y/32);
  for(let i=ix-1;i<=ix+1;i++)for(let j=iy-1;j<=iy+1;j++){
   const group=solids.get(i+','+j);if(!group)continue;
@@ -343,8 +344,10 @@ function driveStep(dt){
  }else if(held.go||held.boost){power=fwd<-.1?10:7.45*max(0,1-abs(fwd)*.017);revHold=0}
  else revHold=0;
  const setup=fleet[model];
+ if(engine&&abs(p.x-westPass(p.y))<9&&abs(p.y)<650&&spd>2)power-=1.32*cos(p.a)*Math.sign(fwd);
  if(!engine)power=held.back&&fwd>.08?-min(fwd/dt,10.7):0;
  if(turbo5&&fwd>=0)power+=9*clamp((44-fwd)/9,0,1);
+ if(fuel7<=0&&power>0&&fwd>5)power=0;
  if(power*fwd>=0)power*=thrust()*(1-.46*shiftDip);
  if(drift>.015){
   // Separate the direction of travel from body yaw. The rear slides out
@@ -363,7 +366,7 @@ function driveStep(dt){
  }else{
   fwd+=power*dt;
   fwd=Math.sign(fwd)*max(0,abs(fwd)-dt*(.54+.0026*fwd*fwd+.023*abs(fwd)));
-  let yawRate=[1,1.09,.97,.88,.86][model]*p.steer*clamp(fwd*.226,-1.62,1.75)/(1+.038*max(0,spd-5))*(handbrake?1.7:1);
+  let yawRate=[1,1.09,.97,.88,.86,1.12][model]*p.steer*clamp(fwd*.226,-1.62,1.75)/(1+.038*max(0,spd-5))*(handbrake?1.7:1);
   p.a+=yawRate*dt;
   let grip=handbrake?1.45:(braking?5.5:8.7)-min(3.2,spd*.16);
   side*=exp(-dt*grip*(1-.65*slick)*[1.11,.94,1.17][setup.drive]*(setup.esp?1.18:.75));
@@ -400,7 +403,7 @@ function driveStep(dt){
 }
 let ticks=[];
 for(let i=0;i<24;i++){let b=document.createElement('i');$('ticks').appendChild(b);ticks.push(b)}
-function info(){lakeMusic();hud5();hud6();
+function info(){eventHUD();lakeMusic();hud5();hud6();
  const angle=round(atan2(pos.slip,max(.01,pos.speed))*180/PI);
  const label=drift>.12&&angle>4?angle+'°':'Дрифт';
  if($('angle').textContent!==label)$('angle').textContent=label;
@@ -469,14 +472,14 @@ function closeChart(){setPause(menuBefore)}
 $('map').onclick=$('atlas').onclick=openChart;$('exitMap').onclick=closeChart;
 dests.forEach(([s,x,y,a],k)=>{
  let b=document.createElement('button');b.innerHTML='<b>'+(k+1)+'</b>'+s;
- b.onclick=()=>{if(k===20||k===15)unlock();if(k===12)railOffset=-3-seconds;if(k===13)flightOffset=15-seconds;toSpot(x,y,a);$('streetName').textContent=s;announce(s)};
+ b.onclick=()=>{if(k>=15)unlock();if(k===12)railOffset=-3-seconds;if(k===13)flightOffset=15-seconds;toSpot(x,y,a);$('streetName').textContent=s;announce(s)};
  $('spots').appendChild(b)
 });
 $('chart').onclick=e=>{
  let rect=$('chart').getBoundingClientRect(),x=((e.clientX-rect.left)/rect.width-.5)*1810,y=((e.clientY-rect.top)/rect.height-.5)*1810;
  if(document.body.classList.contains('sideways'))[x,y]=[y,-x];
 
- const i=dests.findIndex(([,u,v])=>hypot(x-u,y-v)<53);
+ let i=-1,best=53;dests.forEach(([,u,v],k)=>{const d=hypot(x-u,y-v);if(d<best){best=d;i=k}});
  if(i>=0)$('spots').querySelectorAll('button')[i].click()
 };
 

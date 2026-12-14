@@ -6,13 +6,13 @@ const scripts=Array.from(read('index.html').matchAll(/<script defer src="([^"?]+
 const noop=()=>{},elements=new Map();
 function make(){return {style:{},classList:{add:noop,remove:noop,toggle:noop},addEventListener:noop,append:noop,appendChild:noop,setAttribute:noop,querySelector:make,querySelectorAll:()=>[],getContext:()=>({})}}
 const document={...make(),body:make(),createElement:make,getElementById(id){if(!elements.has(id))elements.set(id,make());return elements.get(id)}};
-const game=vm.createContext({document,window:{addEventListener:noop},assert,console,setTimeout:noop,clearTimeout:noop,addEventListener:noop,localStorage:{getItem:()=>null,setItem:noop},near:()=>true,visible:()=>true});
+const game=vm.createContext({document,resized:false,window:{addEventListener:noop},assert,console,setTimeout:noop,clearTimeout:noop,addEventListener:noop,localStorage:{getItem:()=>null,setItem:noop},near:()=>true,visible:()=>true});
 for(const f of scripts){
  new vm.Script(read(f),{filename:f});
  if(f!=='scene.js')vm.runInContext(read(f),game,{filename:f})
 }
 vm.runInContext(`
-assert.equal(dests.length,21);
+assert.equal(dests.length,28);
 assert.equal(hot6,false);
 const p6={...pos};
 for(const [name,x,y,a] of dests.slice(15)){
@@ -60,5 +60,34 @@ for(const pole of [lamps[0],signals[0]]){
  blockContact(car,b,1,0);assert(pole.fall.y===-1&&car.vy<0);
  const after=car.vy;blockContact(car,b,1,0);assert.equal(car.vy,after);
 }
-console.log('OK: lake meet, lamp and traffic light impacts, spawns, chain collision, side impact, player immunity, pursuit, drift, turbo');
+assert.equal(models.length,6);
+assert.equal(models[5][0],'BMW M3 GTR');
+assert.equal(fleet[5].drive,1);
+model=5;held.go=held.boost=false;
+startSprint();held.go=true;
+for(let i=0;i<200&&race7;i++)update(.01);
+assert.equal(pos.x,-580);
+for(let i=0;i<2200&&race7;i++)update(.01);
+assert.equal(race7,null);assert(pos.x>=-180&&abs(pos.y+838)<.3);assert(!pos.damage);
+assert(!rival7.active);
+held.go=false;
+toSpot(...dests[27].slice(1));fuel7=7;dirt7=1;
+assert.equal(eventKind(),'fill');$('event7').onclick();
+for(let i=0;i<410;i++)update(.01);
+assert.equal(fuel7,100);assert.equal(dirt7,0);
+toSpot(...dests[22].slice(1));assert.equal(eventKind(),'vista');
+$('event7').onclick();assert(panorama);
+toSpot(...dests[23].slice(1));assert(!panorama&&garage7(pos.x,pos.y));
+let legacy=fleet.slice(0,5).map(({neon,kit,voice,camber,...f})=>f);
+legacy[4].paint=6;legacy[4].plate='СЕВЕР';
+let saved=JSON.stringify({x:2,y:24,a:0,model:4,fleet:legacy,controlMode:1});
+localStorage.getItem=k=>k==='sever.save4'?saved:null;
+localStorage.setItem=(k,v)=>{if(k==='sever.save4')saved=v};
+restoreDrive();assert.equal(model,4);assert.equal(fleet[4].plate,'СЕВЕР');
+assert.equal(fleet[4].paint,6);assert.equal(fleet[4].neon,0);
+assert.equal(fleet[5].spoiler,2);
+ready=true;model=5;fleet[5].neon=2;saveDrive();
+model=0;fleet[5].neon=0;restoreDrive();
+assert.equal(model,5);assert.equal(fleet[5].neon,2);
+console.log('OK: v6 save migration, M3 GTR, sprint, wash, fuel, vista, parking, lake meet, lamp and traffic light impacts, spawns, chain collision, side impact, player immunity, pursuit, drift, turbo');
 `,game,{timeout:15000})
