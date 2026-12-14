@@ -254,15 +254,15 @@ for(let n=0;n<36;n++){
  let a=n*TAU/36;
  if(abs(cos(a))>.09)drums6.push([-231+cos(a)*42,545+sin(a)*26,n],[-231+cos(a)*56,545+sin(a)*39,n])
 }
-for(let n=0;n<4;n++){
- const c=unit6('racer');c.color=[2,3,1,0][n];c.active=true;c.phase6=n*PI;
+for(let n=0;n<6;n++){
+ const c=unit6('racer');c.color=[2,3,1,0,3,2][n];c.active=true;c.phase6=n*PI-(n>=4?.49:0);
  c.y=n<2?511:545;c.x=n<2?-540:-231;meetCars6.push(c)
 }
 for(const side of [-1,1])for(let i=0;i<10;i++){
  const c=unit6('meet');c.active=true;c.color=(i+(side>0?1:0))%5;c.x=-540+side*35;c.y=477.2+4.4*i;c.a=-side*1.35;
 }
 function meet6(dt){
- for(let i=0;i<4;i++){
+ for(let i=0;i<meetCars6.length;i++){
   const c=meetCars6[i];if(c.wreck)continue;
   const ice=i>=2,a=c.phase6,r=ice?48:18,s=ice?32:22;
   const speed=ice?.38:.66;

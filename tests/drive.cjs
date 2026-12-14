@@ -12,7 +12,7 @@ for(const f of scripts){
  if(f!=='scene.js')vm.runInContext(read(f),game,{filename:f})
 }
 vm.runInContext(`
-assert.equal(dests.length,20);
+assert.equal(dests.length,21);
 assert.equal(hot6,false);
 const p6={...pos};
 for(const [name,x,y,a] of dests.slice(15)){
@@ -44,5 +44,21 @@ bank6();assert(best6>500);assert.equal(combo6,0);
 Object.assign(pos,p6);hot6=false;reset6();drift=0;held.boost=true;
 for(let n=0;n<500;n++)update(.01);
 assert(Number.isFinite(pos.x+pos.y+pos.a+pos.vx+pos.vy));assert(!pos.damage);assert(charge5<.2);
-console.log('OK: spawns, chain collision, side impact, player immunity, pursuit, drift, turbo');
+assert.equal(guests.length,36);assert.equal(shoreCars.length,14);
+assert.equal(meetCars6.length,6);
+for(let n=0;n<1800;n++){
+ meet6(.01);
+ for(const c of meetCars6.slice(2))assert(hypot(c.x+231,c.y-545)>27);
+}
+for(const pole of [lamps[0],signals[0]]){
+ const b=solids.get(floor(pole.x/32)+','+floor(pole.y/32)).find(b=>b.pole===pole);
+ const car={x:pole.x,y:pole.y+2.49,vx:0,vy:-5,a:0};
+ blockContact(car,b,1,0);assert(!pole.fall&&car.vy>=0);
+ Object.assign(car,{y:pole.y+2.49,vx:23,vy:-1});
+ blockContact(car,b,1,0);assert(!pole.fall);
+ Object.assign(car,{y:pole.y+2.49,vx:0,vy:-15});
+ blockContact(car,b,1,0);assert(pole.fall.y===-1&&car.vy<0);
+ const after=car.vy;blockContact(car,b,1,0);assert.equal(car.vy,after);
+}
+console.log('OK: lake meet, lamp and traffic light impacts, spawns, chain collision, side impact, player immunity, pursuit, drift, turbo');
 `,game,{timeout:15000})

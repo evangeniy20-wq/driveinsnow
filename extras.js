@@ -127,8 +127,8 @@ $('takeCar').onclick=()=>{model=preview;engine=true;toSpot(pos.x,pos.y,pos.a);an
 $('help').onclick=()=>$('tips').hidden=!$('tips').hidden;
 let suburbs=false;
 function spotPage(flag){
- $('special6').textContent='Места 6.0';suburbs=flag;$('mapPage').textContent=flag?'← В центре':'За город →';
- $('spots').querySelectorAll('button').forEach((b,i)=>b.hidden=i>=15||(i>=7)!==flag)
+ $('special6').textContent='Места 6.1';suburbs=flag;$('mapPage').textContent=flag?'← В центре':'За город →';
+ $('spots').querySelectorAll('button').forEach((b,i)=>b.hidden=i!==20&&(i>=15||(i>=7)!==flag))
 }
 $('mapPage').onclick=()=>spotPage(!suburbs);
 function dashboardInfo(){

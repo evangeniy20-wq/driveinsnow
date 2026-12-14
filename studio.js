@@ -108,7 +108,7 @@ ground.addEventListener('pointermove',e=>{
   zoomFactor=clamp(zoomFactor*p.dist/pair.dist,.65,1.8);
   pair=p;manualCamera();e.stopImmediatePropagation()
  }else if(drag?.id===e.pointerId){
-  const dx=innerWidth<innerHeight?e.clientY-drag.y:e.clientX-drag.x;
+  const dx=document.body.classList.contains('sideways')?e.clientY-drag.y:e.clientX-drag.x;
   if(abs(dx)>4||drag.moved){drag.moved=true;rotateCam(drag.a+dx*.009);manualCamera()}
  }
 },true);

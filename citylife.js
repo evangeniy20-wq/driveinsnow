@@ -186,7 +186,9 @@ function drawStops(list=stops){
  }
 }
 function drawSignals(){
- for(const {x,y,i,j,axis,d} of signals){
+ for(const pole of signals){
+  const {x,y,i,j,axis,d}=pole;
+  if(pole.fall){if(visible(x,y,7))fallenPole(pole);continue}
   if(!visible(x,y,7))continue;
   const s=signal(i,j,axis),gl=[art.green,art.yellow,art.red][s];
   local(x,y,axis?PI/2:0);
@@ -294,5 +296,5 @@ function birds(){
 for(const b of stops)addSolid(b.x,b.y,1.42,5.25);
 for(const o of objects){
  if(o.t===0)addSolid(o.x,o.y,.43*o.size,.43*o.size);
- if(o.t===1)addSolid(o.x,o.y,.16,.16)
+ if(o.t===1)addSolid(o.x,o.y,.16,.16,o)
 }

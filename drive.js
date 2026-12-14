@@ -84,7 +84,7 @@ function toSpot(x,y,a){
 }
 $('stop').onclick=()=>setPause(true);
 $('resume').onclick=()=>setPause(false);
-$('new').onclick=()=>{distance=0;seconds=lightTime=0;blink=0;engine=true;zoomFactor=1;rotateCam(.754);toSpot(...dests[0].slice(1))};
+$('new').onclick=()=>{for(const l of [...lamps,...signals])delete l.fall;distance=0;seconds=lightTime=0;blink=0;engine=true;zoomFactor=1;rotateCam(.754);toSpot(...dests[0].slice(1))};
 $('rescue').onclick=()=>{
  if(max(abs(pos.x),abs(pos.y))>429&&!pavedForest()){
   const best=dests.slice(7).sort((a,b)=>hypot(a[1]-pos.x,a[2]-pos.y)-hypot(b[1]-pos.x,b[2]-pos.y))[0];
@@ -130,7 +130,7 @@ function syncMix(){
  if(!audio)return;
  const t=audio.currentTime;
  gain.gain.setTargetAtTime(paused?0:car*.0046,t,.06);
- if(songGain)songGain.gain.setTargetAtTime(paused?0:music*.004,t,.09)
+ lakeMusic()
 }
 function unlock(){
  if(!audio){
@@ -186,10 +186,10 @@ function impact(v){
 }
 // Fixed geometry indexed by world cells. The pavement is a driving surface.
 const solids=new Map();
-function addSolid(x,y,w,d){
+function addSolid(x,y,w,d,pole){
  const key=floor(x/32)+','+floor(y/32);
  if(!solids.has(key))solids.set(key,[]);
- solids.get(key).push({x,y,hx:w*.5,hy:d*.5})
+ solids.get(key).push({x,y,hx:w*.5,hy:d*.5,pole})
 }
 const walls=houses.filter(b=>b.x!==-20.8).map(b=>({x:b.x,y:b.y,hx:b.w*.5+.2,hy:b.d*.5+.2}));
 // The gap between these two adjoining buildings is narrower than the car.
@@ -206,6 +206,7 @@ function slideWall(p,nx,ny,gap){
 // Separating axes of the rotated car and the stationary rectangle.
 function blockContact(p,b,c,s){
  const dx=p.x-b.x,dy=p.y-b.y;
+ if(b.pole?.fall)return;
  if(abs(dx)>b.hx+2.94||abs(dy)>b.hy+2.94)return;
  const x=abs(c),y=abs(s),hw=1.05,hl=2.49;
  const a=b.hx+hw*x+hl*y-abs(dx),e=b.hy+hw*y+hl*x-abs(dy);
@@ -214,6 +215,10 @@ function blockContact(p,b,c,s){
  const f=hw+b.hx*x+b.hy*y-abs(u),h=hl+b.hx*y+b.hy*x-abs(v);
  if(f<=0||h<=0)return;
  const m=min(a,e,f,h),gap=m+.001;
+ if(b.pole){
+  const [nx,ny]=m===a?[Math.sign(dx),0]:m===e?[0,Math.sign(dy)]:m===f?[Math.sign(u)*c,Math.sign(u)*s]:[-Math.sign(v)*s,Math.sign(v)*c];
+  if(breakPole(b.pole,p,-nx*p.vx-ny*p.vy))return
+ }
  if(m===a)slideWall(p,dx<0?-1:1,0,gap);
  else if(m===e)slideWall(p,0,dy<0?-1:1,gap);
  else if(m===f)slideWall(p,u<0?-c:c,u<0?-s:s,gap);
@@ -395,7 +400,7 @@ function driveStep(dt){
 }
 let ticks=[];
 for(let i=0;i<24;i++){let b=document.createElement('i');$('ticks').appendChild(b);ticks.push(b)}
-function info(){hud5();hud6();
+function info(){lakeMusic();hud5();hud6();
  const angle=round(atan2(pos.slip,max(.01,pos.speed))*180/PI);
  const label=drift>.12&&angle>4?angle+'°':'Дрифт';
  if($('angle').textContent!==label)$('angle').textContent=label;
@@ -464,12 +469,12 @@ function closeChart(){setPause(menuBefore)}
 $('map').onclick=$('atlas').onclick=openChart;$('exitMap').onclick=closeChart;
 dests.forEach(([s,x,y,a],k)=>{
  let b=document.createElement('button');b.innerHTML='<b>'+(k+1)+'</b>'+s;
- b.onclick=()=>{if(k===12)railOffset=-3-seconds;if(k===13)flightOffset=15-seconds;toSpot(x,y,a);$('streetName').textContent=s;announce(s)};
+ b.onclick=()=>{if(k===20||k===15)unlock();if(k===12)railOffset=-3-seconds;if(k===13)flightOffset=15-seconds;toSpot(x,y,a);$('streetName').textContent=s;announce(s)};
  $('spots').appendChild(b)
 });
 $('chart').onclick=e=>{
  let rect=$('chart').getBoundingClientRect(),x=((e.clientX-rect.left)/rect.width-.5)*1810,y=((e.clientY-rect.top)/rect.height-.5)*1810;
- if(innerWidth<innerHeight)[x,y]=[y,-x];
+ if(document.body.classList.contains('sideways'))[x,y]=[y,-x];
 
  const i=dests.findIndex(([,u,v])=>hypot(x-u,y-v)<53);
  if(i>=0)$('spots').querySelectorAll('button')[i].click()
@@ -489,7 +494,7 @@ $('city').addEventListener('pointerdown',e=>{
 $('city').addEventListener('pointermove',e=>{
  if(sight.id!==e.pointerId)return;
  let dx=sight.px-e.clientX,dy=sight.py-e.clientY;
- if(innerWidth<innerHeight)[dx,dy]=[dy,-dx];
+ if(document.body.classList.contains('sideways'))[dx,dy]=[dy,-dx];
  const x=dx*dpr/sc,y=dy*dpr/(sc*pitch);
  const k=min(1.75,52/max(.01,hypot(x,y)));
  sight.x=(x*cs+y*ss)*k;sight.y=(y*cs-x*ss)*k

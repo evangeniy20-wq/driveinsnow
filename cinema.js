@@ -201,7 +201,7 @@ function scattering(){
  if(!quality)return;
  g.globalCompositeOperation='lighter';
  for(const l of lamps){
-  if(l.kind||!visible(l.ox,l.oy,12))continue;
+  if(l.fall||l.kind||!visible(l.ox,l.oy,12))continue;
   const len=l.size*lift,hue=Number(l.warm);
   flat(l.ox,l.oy,l.size);
   sprite(art['cone'+hue],.32*sin(seconds*.75+l.ox)*storm,len*.54,len*1.35,len*1.12,.09+.29*storm);

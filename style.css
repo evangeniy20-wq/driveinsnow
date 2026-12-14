@@ -270,3 +270,33 @@ body.desktop .keys,body:not(.desktop) .touch{display:block}
 #switches #hide6{grid-column:span 3;height:30px}
 .bare6 #hud,.bare6 #notice{visibility:hidden}
 @media(max-height:500px){#menu .quick button{font-size:11px}#score6{top:45px;font-size:11px}#citymap .maphead{gap:7px}}
+/* Fit the visible area, including mobile browser bars and rotated safe insets. */
+body.sideways{--safe-top:env(safe-area-inset-right,0px);--safe-bottom:env(safe-area-inset-left,0px)}
+#sheet{padding:calc(var(--safe-top) + 3px) calc(var(--safe-right) + 5px) calc(var(--safe-bottom) + 3px) calc(var(--safe-left) + 5px)}
+#sheet .panel{max-width:100%;max-height:100%;overscroll-behavior:contain}
+#sheet .panel :is(.grid,#spots,.maphead,.quick,.modes,#devices,#tuneGrid){touch-action:pan-y}
+.sideways #sheet .panel,.sideways #sheet .panel :is(button,.grid,#spots,.maphead,.quick,.modes,#devices,#tuneGrid,.actions,.mix){touch-action:pan-x pan-y}
+#citymap #spots button:last-child{color:#ffe0a6;border-color:#ffc78b70;background:#49363288}
+@media (max-height:540px),(max-width:540px){
+ body{--s:clamp(52px,min(calc(var(--game-w)*.085),calc(var(--game-h)*.176)),79px);--b:clamp(8px,calc(var(--game-h)*.035),18px);--m:clamp(8px,calc(var(--game-w)*.017),18px);--round:clamp(36px,calc(var(--game-h)*.108),46px);--gap:6px}
+ #hud #tour{left:50%;bottom:calc(var(--safe-bottom) + var(--b) + 38px)}
+ #pedals #boost,#pedals #slide{height:clamp(38px,calc(var(--game-h)*.115),48px);font-size:12px}
+ #citymap{padding:9px 12px;width:min(760px,100%)}
+ #citymap .grid{grid-template-columns:auto 1fr;gap:8px}
+ #citymap #chart{width:min(calc(var(--game-w)*.31),calc(var(--game-h)*.64))}
+ #citymap #spots{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ #citymap #spots p{display:none}
+ #citymap #spots button{white-space:normal;line-height:1.13;text-align:left;min-height:34px}
+ #spots b{width:21px;height:21px;flex-shrink:0;font-size:12px}
+ #citymap .maphead{margin:0 0 6px;gap:6px}
+ #citymap .maphead h2{font-size:17px}
+ #citymap .maphead button:not(.round){padding:6px 9px;font-size:12px}
+ #hud #score6{top:calc(var(--safe-top) + var(--round) + 12px)}
+}
+@media(max-height:350px),(max-width:350px){
+ #hud .street,#speedLine small{display:none}
+ #hud #tour{padding:5px 8px}
+ #citymap #spots button{font-size:10px;padding:3px;gap:4px;min-height:30px}
+ #citymap #chart{width:26vmax}
+ #hud nav{gap:4px}
+}

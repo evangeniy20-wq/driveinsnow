@@ -3,8 +3,12 @@ const screenCanvas=$('city'),mainCtx=screenCanvas.getContext('2d',{alpha:false,d
 let g=mainCtx, cache=new Map(),res=0,stamp=0,resized=true;
 let sw=0,sh=0,px=0,py=0,sc=1,dpr=1,R=35,ox=0,oy=0,worldX=0,worldY=0,last=0;
 function resize(){
- const W=max(innerWidth,innerHeight),H=min(innerWidth,innerHeight);
- document.body.classList.toggle('sideways',innerWidth<innerHeight);
+ const vp=window.visualViewport,w=round(vp?.width||innerWidth),h=round(vp?.height||innerHeight);
+ const W=max(w,h),H=min(w,h);
+ if(!H)return;
+ document.body.style.setProperty('--game-w',W+'px');
+ document.body.style.setProperty('--game-h',H+'px');
+ document.body.classList.toggle('sideways',w<h);
  document.body.style.width=W+'px';document.body.style.height=H+'px';
  dpr=min(pixelCap6,window.devicePixelRatio||1,[1.15,1.65,2][quality],Math.sqrt([760000,1540000,2350000][quality]/(W*H)));
  sw=screenCanvas.width=round(W*dpr);sh=screenCanvas.height=round(H*dpr);
@@ -12,7 +16,13 @@ function resize(){
  flakes.length=0;
  for(let i=0;i<clamp(W*H/735,410,1150);i++)flakes.push({x:rand(0,sw),y:rand(0,sh),a:rand(0,TAU),z:rand(.2,1.3)})
 }
-resize();addEventListener('resize',resize);
+let pendingResize=0;
+function fitScreen(){
+ if(!pendingResize)pendingResize=requestAnimationFrame(()=>{pendingResize=0;resize()})
+}
+resize();
+for(const e of ['resize','orientationchange','fullscreenchange','pageshow'])addEventListener(e,fitScreen);
+window.visualViewport?.addEventListener('resize',fitScreen);
 function surface(w,h,draw){
  const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);return c
 }
@@ -78,7 +88,7 @@ async function start(){
    c.putImageData(data,0,0)
   })
  }
- restoreDrive();ready=true;info();$('load').hidden=true;requestAnimationFrame(frame)
+ restoreDrive();ready=true;if(location.hash==="#lake")toSpot(...dests[20].slice(1));info();$('load').hidden=true;requestAnimationFrame(frame)
 }
 const propCells=new Map();
 for(const o of objects){
@@ -223,6 +233,7 @@ function lighting(){
   }
  }
  for(let l of lamps){
+  if(l.fall)continue;
   if(!visible(l.x,l.y,18))continue;
   const {ox:x,oy:y}=l,id=Number(l.warm),pool=art['pool'+id];
   if(l.kind){sprite(art.yellow,x,y,10,10,.25);continue}
@@ -289,6 +300,7 @@ function river(){
  }
 }
 function lamp(l,post=false){
+ if(l.fall)return fallenPole(l);
  const {x,y,size:h,ox:u,oy:v}=l,id=Number(l.warm);
  const len=h*lift;
  if(!l.kind&&!post){
@@ -403,6 +415,7 @@ function drawCar(c,main){
  const size=6.4*k;
  let lum=0;
  for(let l of lamps){
+  if(l.fall)continue;
   let dx=l.ox-c.x,dy=l.oy-c.y;
   if(abs(dx)>15||abs(dy)>15)continue;
   lum=max(lum,exp(-(dx*dx+dy*dy)/63))
@@ -498,8 +511,9 @@ function streetLayers(active){
  for(const c of parked)if(visible(c.x,c.y,7))queue.push({depth:c.x*ss+c.y*cs,car:c});
  for(const c of [...active,pos])queue.push({depth:c.x*ss+c.y*cs,car:c});
  for(const b of stops)if(visible(b.x,b.y,10))queue.push({depth:b.x*ss+b.y*cs,stop:b});
- queue.sort((a,b)=>a.depth-b.depth);
+ queueLake(queue);queue.sort((a,b)=>a.depth-b.depth);
  for(const item of queue){
+  if(item.show){item.show();continue}
   if(item.vent){ventSteam(item.vent);continue}
   if(item.part){drawPart6(item.part);continue}
   if(item.car){drawCar(item.car,item.car===pos);continue}
@@ -535,7 +549,7 @@ function scene(){
  for(const f of iceFields)if(visible(f.x,f.y,9)){
   local(f.x,f.y,f.a);sprite(art.slick,0,0,3.8,14,.62*freeze)
  }
- street6(active);localLife(active);festival();
+ lakeGround();street6(active);localLife(active);festival();
  for(let c of active)if(c.special!=='meet'||c.y%3<1)beams(c,false);
  beams(pos,true);barriers();
  drawSignals();drawWalkers();exhaust(active);wheelDust(active);
@@ -638,7 +652,7 @@ function frame(ms){
  }else if(studioMode==='replay')replayStep(dt);
  if(!paused||resized||studioMode==='replay'){
   sc=renderScale();scene();birds();snowAir(paused&&studioMode!=='replay'?0:dt);atmosphere();
-  finishLight();if(studioMode==='photo')photoGrade();
+  finishLight();shoreTalk();if(studioMode==='photo')photoGrade();
   present();resized=false;
   if(capture||writer)captureFrame();
   if(!paused&&(mapTime-=dt)<=0){info();updateSound();mapTime=.082}

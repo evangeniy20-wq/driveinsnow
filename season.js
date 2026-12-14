@@ -38,6 +38,7 @@ function lightGround(){
   for(const o of outposts)cast(o);
   g.fill();
   const shade=o=>{
+   if(o.fall)return;
    if(!visible(o.x,o.y,23))return;
    const n=o.size*(o.t===1?1:6);
    line(o.x,o.y,o.x+sky.dx*n,o.y+sky.dy*n,o.t===1?.108:1.75*o.size,'rgba(24,49,78,'+sky.cast*.73+')')
