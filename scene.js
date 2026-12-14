@@ -68,11 +68,13 @@ function loadImg(src){
 }
 async function start(){
  prep();winterMaterials();
- let names=['jet','engine','carriage','transit','crowd','station','ferry','floes','join','wet','zebra','snowpack','pave','water','ice','sedan','beam'];
+ let names=['jet','engine','carriage','transit','crowd','station','ferry','floes','join','wet','zebra','snowpack','pave','water','ice','sedan'];
  for(let i=0;i<6;i++)names.push('fir'+i);
  for(let i=0;i<5;i++)names.push('block'+i,'wall'+i,'roof'+i);
  for(let i=1;i<=4;i++)names.push('model'+i);
  await Promise.all(names.map(async n=>{art[n]=await loadImg('a/'+n+'.webp')}));
+ try{art.gtr=await loadImg('a/gtr.webp')}catch{console.warn('BMW · векторный кузов')}
+ winterLight71();
  art.road=art.wet;art.field=art.snowpack;art.cross=art.join;
  // Muted, unlit vehicles in the snow along the street.
  for(let k=0;k<4;k++){
@@ -403,8 +405,8 @@ function beams(c,main){
  for(let i of [-1,1]){
   const tx=i*(c.bus?.93:.73),ext=c.bus?1.95:0;
   local(c.x,c.y,c.a,.51);
-  g.translate(tx,-2.18-ext);g.rotate(i*.049);
-  g.globalAlpha=k*(.87+.12*storm);g.drawImage(art.beam,-3.79,-len,7.58,len);
+  g.translate(tx,-2.18-ext);g.rotate(i*.065);
+  g.globalAlpha=k*(.87+.12*storm);g.drawImage(art.beam,-4.9,-len,9.8,len);
   local(c.x,c.y,c.a);sprite(art['pool0'],tx,-6-ext,3.2,10.6,k*.137);
   sprite(art['pool0'],tx,-2.7-ext,1.15,2.04,k*.35);
   const b=main?braking:c.braking;reflection(c,tx,ext,b,main);
@@ -422,13 +424,7 @@ function drawCar(c,main){
  sprite(art.shade,0,.27,k*2.64,k*5.7,.98);sprite(art.shade,0,.18,k*3.45,k*7,.98);sprite(art.shade,0,.16,k*2.96,k*6.4,.956);
  const ang=(c.a+yaw)/TAU,idx=(round(ang*100)%100+100)%100;
  const size=6.4*k;
- let lum=0;
- for(let l of lamps){
-  if(l.fall)continue;
-  let dx=l.ox-c.x,dy=l.oy-c.y;
-  if(abs(dx)>15||abs(dy)>15)continue;
-  lum=max(lum,exp(-(dx*dx+dy*dy)/63))
- }
+ const {lum,warm,dx,dy}=lamp71(c);
  flat(c.x,c.y);
  if(c.park){
   const n=(round(c.a*2/PI)%4+4)%4;
@@ -440,7 +436,10 @@ function drawCar(c,main){
  if(!main)body5(c,paintCar(idx,c.color),0,-.6*k,size,size,.74+lum*.26);
  else renderPlayer(idx,k,lum);
  g.globalCompositeOperation='lighter';
- if(main)sprite(art.light,-.22,-1.17,1.6,.91,.086+lum*.24);
+ if(main||lum>.08){
+  const u=(ss*dy-cs*dx)*.058,v=-(ss*dx+cs*dy)*.03;
+  sprite(warm?art.warm:art.light,u,v-1.11,1.82,.83,(main?.08:0)+lum*.32)
+ }
  local(c.x,c.y,c.a,.696*k);
  for(let d of [-1,1]){
   if(cos(c.a+yaw)>.2){
@@ -470,7 +469,7 @@ function paintTile(i,j,scale){
  return c
 }
 function backdrop(){
- const scale=min(res,quality===2?36:quality?30:22,sc<res*.65?res*.66:res);
+ const scale=min(res,quality===2?42:quality?34:22,sc<res*.65?res*.66:res);
  const ratio=sc/scale,blockPx=TILE*ratio;
  const ang=yaw,d=cos(ang-.754),e=sin(ang-.754);
  const ex=abs(d)*sw*.51+abs(e)*sh*.57/pitch+5,ey=abs(e)*sw*.51*pitch+abs(d)*sh*.57+5;
@@ -558,9 +557,9 @@ function scene(){
  for(const f of iceFields)if(visible(f.x,f.y,9)){
   local(f.x,f.y,f.a);sprite(art.slick,0,0,3.8,14,.62*freeze)
  }
- weather7(active);lakeGround();street6(active);localLife(active);festival();
+ weather7(active);iceLight71(active);lakeGround();street6(active);localLife(active);festival();
  for(let c of active)if(c.special!=='meet'||abs(c.x-612)>34&&c.y%3<1)beams(c,false);
- beams(pos,true);barriers();
+ beams(pos,true);shadows71(active);barriers();
  drawSignals();drawWalkers();exhaust(active);wheelDust(active);
  streetLayers(active);extra7();sparks5();air6();airport();for(const b of billboards)board(...b);scattering();
  base();
@@ -640,12 +639,12 @@ function snowAir(dt){
 function reflection(c,tx,ext,brake,main){
  const z=c.x*cos(c.a)+c.y*sin(c.a);
  if(quality){
-  sprite(art.spec,tx,-6-ext,1.66,7.9,main?.4:.18);
+  sprite(art.spec,tx,-6-ext,1.66,7.9,main?.25:.12);
   sprite(art.red,tx,4.06+ext,1.32,5.9,brake?.34:.17)
  }
  for(let i=0;i<(main?11:5);i++){
   const a=sin(i*41.7+z*3.1),f=cos(i*13.94+z*2);
-  const k=(main?.3:.18)*(.84+.16*a)*(1-.36*storm);
+  const k=(main?.17:.11)*(.84+.16*a)*(1-.36*storm);
   sprite(art.light,tx+.41*a,-4.7-ext+f*1.54,.06+.13*abs(f),4.6+1.6*a,k);
   sprite(art.red,tx+.37*f,3.68+ext+.57*a,.052+.08*abs(a),2.6+f,k*(brake?1.86:.9))
  }

@@ -57,7 +57,8 @@ function createFilm(){
   vec3 c=texture2D(pic,uv).rgb*.227027;
   c+=.316216*(texture2D(pic,uv+stepPx*1.384615).rgb+texture2D(pic,uv-stepPx*1.384615).rgb);
   c+=.070270*(texture2D(pic,uv+stepPx*3.230769).rgb+texture2D(pic,uv-stepPx*3.230769).rgb);
-  c-=max(c-.73,vec3(0.))*.39;gl_FragColor=vec4(c,1.);
+  vec3 hot=max(c-.66,vec3(0.));
+  c=min(c,vec3(.66))+hot/(1.+hot*1.38);gl_FragColor=vec4(c,1.);
  }`);
  const finish=program(`
  uniform sampler2D glow;
@@ -71,26 +72,31 @@ function createFilm(){
   vec3 b=texture2D(glow,uv).rgb;
   if(ultra>.5){
    vec2 m=velocity*edge;
-   vec2 f=stepPx*1.55*smoothstep(.24,.56,abs(d.y));
+   vec2 f=stepPx*.83*smoothstep(.24,.56,abs(d.y));
    vec2 s=vec2(f.x,-f.y);
    c=c*.36+.16*(texture2D(pic,uv+m+f).rgb+texture2D(pic,uv-m-f).rgb+
                 texture2D(pic,uv+.45*m+s).rgb+texture2D(pic,uv-.45*m-s).rgb);
    vec2 streak=vec2(.022,0.);
    b+=.095*(texture2D(glow,uv-streak).rgb+texture2D(glow,uv+streak).rgb);
-   b+=.04*texture2D(glow,1.-uv).rgb;
+   vec2 px=vec2(stepPx.x,0.),py=vec2(0.,stepPx.y);
+   vec3 nearColor=.25*(texture2D(pic,uv+px).rgb+texture2D(pic,uv-px).rgb+
+                       texture2D(pic,uv+py).rgb+texture2D(pic,uv-py).rgb);
+   vec3 detail=texture2D(pic,uv).rgb-nearColor;
+   c+=clamp(detail,-.045,.045)*.48*(1.-smoothstep(.07,.31,length(detail)));
   }
   float l=dot(c,vec3(.2126,.7152,.0722));
-  c*=mix(vec3(.89,1.015,1.115),vec3(1.057,1.018,.96),smoothstep(.17,.8,l));
-  c=mix(vec3(l),c,1.065);
+  c*=mix(vec3(.955,1.007,1.055),vec3(1.057,1.018,.96),smoothstep(.17,.8,l));
+  c=mix(vec3(l),c,1.038);
   float wetMask=smoothstep(.04,.16,l)*(1.-smoothstep(.33,.56,l));
   vec2 wetStep=vec2(0.,.004+.004*rain);
   vec3 sheen=(texture2D(pic,uv+wetStep).rgb+texture2D(pic,uv-wetStep).rgb)*.5;
-  c+=wetMask*max(sheen-c,vec3(0.))*(.13+.16*rain);
-  c+=b*(.15+.04*rain+.035*ultra)*(1.-c*.82);
+  c+=wetMask*max(sheen-c,vec3(0.))*(.055+.11*rain);
+  c+=b*(.105+.035*rain+.016*ultra)*(1.-c*.82);
   c+=vec3(.024,.039,.061)*smoothstep(.61,1.,uv.y)*(.24+rain);
   c*=1.-.085*smoothstep(.24,.71,length(uv-.5));
-  if(ultra>.5)c+=(grain(gl_FragCoord.xy+filmTime)-.5)*.021;
-  c-=max(c-.73,vec3(0.))*.39;gl_FragColor=vec4(c,1.);
+  if(ultra>.5)c+=(grain(gl_FragCoord.xy+filmTime)-.5)*.011;
+  vec3 hot=max(c-.66,vec3(0.));
+  c=min(c,vec3(.66))+hot/(1.+hot*1.38);gl_FragColor=vec4(c,1.);
  }`);
  const vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);

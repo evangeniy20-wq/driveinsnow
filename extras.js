@@ -11,10 +11,10 @@ function thrust(){return (.32+powerOf(model)/309)*[1,.9,.98,.71,.69,.88][model]*
 function frameCar(idx,i){
  const f=fleet[i],key=[i,idx,f.paint,f.glass,f.spoiler].join('/');
  if(carArt.has(key))return carArt.get(key);
- const n=i===5?320:i?170:256;
+ const n=i===5?200:i?170:256;
  const tile=surface(n,n,c=>{
-  if(i===5)return gtr7(c,idx*TAU/100,f);
-  c.drawImage(i?art['model'+i]:art.sedan,idx%10*n,floor(idx/10)*n,n,n,0,0,n,n);
+  if(i===5&&!art.gtr)return gtr7(c,idx*TAU/100,f);
+  c.drawImage(i===5?art.gtr:i?art['model'+i]:art.sedan,idx%10*n,floor(idx/10)*n,n,n,0,0,n,n);
   if(!f.paint&&!f.glass)return;
   const image=c.getImageData(0,0,n,n),pixels=image.data;
   const hue=palette[f.paint][1].slice(1).match(/../g).map(s=>parseInt(s,16)/135);
@@ -52,8 +52,8 @@ function details(c,i,a,k,snow){
   }
   place(0,2.37,.18);c.transform(u,t*pitch,-t,u*pitch,0,0);c.fillStyle='#121923';c.fillRect(-1.11,0,2.22,.16)
  }
- if(f.spoiler&&!(i===5&&f.spoiler===2)){
-  const z=[1,1,1.52,1.84,1.03,.94][i]+h;
+ if(f.spoiler&&!(i===5&&!art.gtr&&f.spoiler===2)){
+  const z=[1,1,1.52,1.84,1.03,1.22][i]+h;
   if(f.spoiler===2)for(let s of [-1,1]){
    place(s*.68,2,z);c.fillStyle='#192334';c.fillRect(-.055,-.23,.11,.29)
   }
