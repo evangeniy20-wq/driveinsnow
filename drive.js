@@ -5,13 +5,13 @@ let revHold=0,braking=false,bump=0,bumpTime=0,tip=0,trackTime=0,lightTime=0;
 let sound=false,audio,motor,wind,rpm,hit,gain;
 const binds={KeyW:'go',ArrowUp:'go',KeyS:'back',ArrowDown:'back',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'slide',ShiftLeft:'boost',ShiftRight:'boost'};
 let drift=0,skidSound,storm=.26,climate=0,lens=0,station=0,radioVersion=0;
-const climates=['Авто','Лёгкий снег','Снегопад','Метель','Ясно','Мокрый снег'];
+const climates=['Авто','Лёгкий снег','Снегопад','Метель','Ясно','Мокрый снег','Туман','Ледяной дождь'];
 const stations=[['Ночь · Lo-fi','midnight'],['Сияние · Ambient','aurora'],['Пульс · Synth','pulse'],['Лёд · House','lake']];
 function cycleMode(id,values,k){
  const next=(k+1)%values.length;
  $(id).querySelector('span').textContent=values[next];return next
 }
-$('climate').onclick=()=>climate=cycleMode('climate',climates,climate);
+$('climate').onclick=()=>{climate=cycleMode('climate',climates,climate);report8();saveDrive()};
 $('lens').onclick=()=>{lens=cycleMode('lens',lensNames,lens);if(lens!==3)rotateCam(.754)};
 $('radio').onclick=()=>{
  station=cycleMode('radio',stations.map(s=>s[0]),station);
@@ -319,8 +319,7 @@ function autopilot(dt){
 }
 function driveStep(dt){
  seconds+=dt;lightTime+=dt;
- const weatherGoal=climate?[0,.14,.53,1,0,.32][climate]:.09+.9*(.5+.5*sin(seconds*.066-.79))**1.65;
- storm+=(weatherGoal-storm)*(1-exp(-dt*(climate?1.9:.55)));
+ weather8(dt);
  tickCars(dt);serviceTraffic(dt);
  if(cruise){autopilot(dt);return}
  let p=pos,fx=sin(p.a),fy=-cos(p.a),rx=-fy,ry=fx;
@@ -329,7 +328,7 @@ function driveStep(dt){
  let power=0;
  const handbrake=held.go&&held.back;
  const driveSlide=engine&&held.slide&&!held.back&&fwd>=-.1;
- const slick=clamp(roadSlip6()+iceAt(p.x,p.y)*.36*freeze+storm*.53+(pavedForest()?.31:bridgeView()*.36),0,1);
+ const slick=clamp(roadSlip6()+iceAt(p.x,p.y)*.36*freeze+storm*.45+air8.ice*.48+air8.depth*.085+(pavedForest()?.31:bridgeView()*.36),0,1);
  const request=driveSlide?clamp((spd-3)/3,0,1):0;
  drift+=(request-drift)*(1-exp(-dt*(driveSlide?9:5.7-slick*1.9)));
  if(fwd<0||spd<2||held.back)drift=0;
@@ -403,7 +402,7 @@ function driveStep(dt){
 }
 let ticks=[];
 for(let i=0;i<24;i++){let b=document.createElement('i');$('ticks').appendChild(b);ticks.push(b)}
-function info(){eventHUD();lakeMusic();hud5();hud6();
+function info(){report8();eventHUD();lakeMusic();hud5();hud6();
  const angle=round(atan2(pos.slip,max(.01,pos.speed))*180/PI);
  const label=drift>.12&&angle>4?angle+'°':'Дрифт';
  if($('angle').textContent!==label)$('angle').textContent=label;

@@ -156,7 +156,7 @@ body.sideways{inset:0 auto auto 0;transform-origin:0 0;transform:rotate(90deg) t
  #citymap{width:96%}#spots{grid-template-columns:1fr}#spots p{display:none}
 }
 
-.modes{display:grid;grid-template-columns:1.42fr 1.06fr 1fr 1fr;gap:6px;margin:12px auto 0}
+.modes{display:grid;grid-template-columns:1.26fr 1.29fr .85fr 1fr 1fr;gap:6px;margin:12px auto 0}
 #menu .modes button{flex-direction:column;gap:2px;font-size:13px;padding:7px 2px;background:#23374c85}
 .modes small{font-size:10px;letter-spacing:1px;color:#edce95;text-transform:uppercase}
 #menu{width:min(565px,92vmax)}

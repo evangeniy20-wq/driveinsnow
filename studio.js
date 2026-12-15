@@ -42,7 +42,7 @@ function atmosphere(){
 function saveDrive(){
  if(!ready||studioMode)return;
  lastSave=seconds;
- try{localStorage.setItem('sever.save4',JSON.stringify({x:pos.x,y:pos.y,a:pos.a,distance,seconds,model,fleet,fuel7,dirt7,fuelVersion:1,
+ try{localStorage.setItem('sever.save4',JSON.stringify({x:pos.x,y:pos.y,a:pos.a,distance,seconds,model,fleet,fuel7,dirt7,fuelVersion:1,weather8:{...air8},wet6,
   engine,high,settled,controlMode,hourMode,far,climate,lens,yaw,railOffset,flightOffset,zoomFactor,station:station<4?station:0,
   brightness:+$('brightness').value,music:+$('musicLevel').value,car:+$('carLevel').value}))}catch{}
 }
@@ -60,14 +60,22 @@ function restoreDrive(){
     for(const k in f)f[k]=k==='esp'?!!data[k]:k==='plate'?String(data[k]).slice(0,9):round(num(data[k],0,k==='paint'?palette.length-1:options[k][1].length-1))
    });
    hourMode=round(num(p.hourMode,0,4));controlMode=round(num(p.controlMode,0,2));station=round(num(p.station,0,3));
-   climate=round(num(p.climate,0,5));lens=round(num(p.lens,0,5));far=!!p.far;engine=!!p.engine;high=!!p.high;
+   if(p.weather8){
+    for(const k in air8)if(Number.isFinite(p.weather8[k])){
+     const lo=k==='temperature'?-20:k==='wind'?-2:k==='state'?1:0;
+     const hi=k==='state'?7:k==='wind'?2:1;
+     const v=clamp(p.weather8[k],lo,hi);air8[k]=k==='state'?round(v):v
+    }
+    wet6=num(p.wet6,0,1);storm=air8.snow
+   }
+   climate=round(num(p.climate,0,7));lens=round(num(p.lens,0,5));far=!!p.far;engine=!!p.engine;high=!!p.high;
    railOffset=Number.isFinite(p.railOffset)?p.railOffset:0;flightOffset=Number.isFinite(p.flightOffset)?p.flightOffset:0;
    rotateCam(num(p.yaw,-1e7,1e7));zoomFactor=num(p.zoomFactor,.65,1.8);settled=num(p.settled,0,1);
    $('musicLevel').value=num(p.music,0,100);$('carLevel').value=num(p.car,0,100);
    resetLocalTraffic(pos.x,pos.y)
   }
  }catch{}
- $('climate').querySelector('span').textContent=climates[climate];
+ report8();
  $('lens').querySelector('span').textContent=lensNames[lens];
  $('radio').querySelector('span').textContent=stations[station][0];
  swap('camera',far?'near':'zoom',far?'Приблизить камеру':'Отдалить камеру');
@@ -141,7 +149,7 @@ function sample(){
   if(c.hidden||c.active===false||abs(pos.x-c.x)>148||abs(pos.y-c.y)>148)continue;
   traffic.push([c,c.x,c.y,c.a,c.v,c.braking,c.blink,c.active,c.boarding,c.phase,c.damage,c.dent,c.racing,c.wreck])
  }
- return {p:{...pos},view:{...view},traffic,seconds,lightTime,storm,settled,braking,engine,blink,high,drift,rollMotion,pitchMotion,yaw,zoomFactor,lens,hourMode,far}
+ return {p:{...pos},view:{...view},traffic,weather:{...air8},wet6,seconds,lightTime,storm,settled,braking,engine,blink,high,drift,rollMotion,pitchMotion,yaw,zoomFactor,lens,hourMode,far}
 }
 function setSample(a){
  Object.assign(pos,a.p);Object.assign(view,a.view);
@@ -151,6 +159,7 @@ function setSample(a){
   Object.assign(c,{x,y,a:ang,v,braking:br,blink:bl,boarding,phase,damage,dent,racing,wreck});
   if(c.special)c.active=on;else c.hidden=false
  }
+ Object.assign(air8,a.weather);wet6=a.wet6;
  ({seconds,lightTime,storm,settled,braking,engine,blink,high,drift,rollMotion,pitchMotion,zoomFactor,lens,hourMode,far}=a);rotateCam(a.yaw);dayTick()
 }
 function saveMoment(){

@@ -100,7 +100,7 @@ function trafficPlan(){
   const key=lane[0].axis?'x':'y',flow=(key==='x'?1:-1)*lane[0].dir;
   for(const c of lane){
    if(c.wreck)continue;
-   let target=min(c.cruise,lightLimit(c.x,c.y,c.axis,c.dir,c.v,c.half));
+   let target=min(c.cruise*(1-.28*air8.fog-.14*air8.ice),lightLimit(c.x,c.y,c.axis,c.dir,c.v,c.half));
    if(c.bus){
     if(c.target&&c.y>c.target.y+1)c.target=null;
     if(!c.target)c.target=stops.find(b=>b.street===c.street&&b.y>c.y&&b.y-c.y<31&&c.last!==b);
@@ -219,6 +219,7 @@ function pedestrian(x,y,h,kind,j,f){
   x+=dx/d*skip;y+=dy/d*skip;f=floor(16*seconds)%12
  }
  if(!visible(x,y,4))return;
+ if(baking8){crowd8.push({x,y,h,kind,j,f});return}
  local(x,y);sprite(art.shadow,.14,.12,1.2,1.5,.66);
  flat(x,y);g.globalAlpha=.87;g.drawImage(art.crowd,f*96,(kind*4+j)*96,96,96,-1.15*h,-1.91*h,2.3*h,2.3*h);g.globalAlpha=1
 }

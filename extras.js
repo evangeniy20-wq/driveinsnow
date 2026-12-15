@@ -170,7 +170,7 @@ function update(dt){
  const gear=floor(abs(pos.speed)/9);
  if(gear>lastGear)shiftDip=1;
  lastGear=gear;shiftDip*=exp(-dt*9);
- settled=clamp(settled+dt*(abs(pos.speed)<.08?storm/38:-.26-abs(pos.speed)*.05),0,1)
+ settled=clamp(settled+dt*(abs(pos.speed)<.08?storm*(1-air8.rain)/38:-.26-abs(pos.speed)*.05),0,1)
 }
 const service=[],commuters=[];
 function avoidPlayer(c){

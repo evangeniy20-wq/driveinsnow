@@ -43,7 +43,8 @@ function drawProvince(){
 }
 // Orthographic projection of a vertical wall with its own local metre coordinates.
 function wall(x,y,z,dx,dy){
- g.setTransform(sc*(dx*cs-dy*ss),sc*pitch*(dx*ss+dy*cs),0,sc*lift,X(x,y),Y(x,y,z))
+ const s=project8?scale8(x,y,z):sc;
+ g.setTransform(s*(dx*cs-dy*ss),s*(project8?eye8.p:pitch)*(dx*ss+dy*cs),0,s*(project8?eye8.l:lift),X(x,y,z),Y(x,y,z))
 }
 function prism(x,y,w,d,h,side,top,z=0){
  wall(x+Math.sign(ss)*w/2,y,z+h,0,1);box(-d/2,0,d,h,side);

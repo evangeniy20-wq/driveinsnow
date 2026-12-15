@@ -146,7 +146,7 @@ function northStep(dt){
  const rough=(sin(pos.x*2.13)+cos(pos.y*3.2))*.016*(1+roadSlip6());
  const k=[60,94,152][fleet[model].suspension];
  susp6.v+=dt*(k*(rough*min(speed*.12,1)-susp6.z)-Math.sqrt(k)*1.13*susp6.v);susp6.z+=susp6.v*dt;
- wet6+=(climate===5?1-wet6:storm*.42-wet6)*dt*.55;
+ wet6+=(max(air8.rain,storm*.42)-wet6)*dt*.39;
  chase6(dt,speed,sliding);debris6(dt);meet6(dt);
  const m=medic6;
  if(m.active&&!m.wreck&&seconds>=accident6){

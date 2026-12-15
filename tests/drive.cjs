@@ -6,7 +6,7 @@ const scripts=Array.from(read('index.html').matchAll(/<script defer src="([^"?]+
 const noop=()=>{},elements=new Map();
 function make(){return {style:{},classList:{add:noop,remove:noop,toggle:noop},addEventListener:noop,append:noop,appendChild:noop,setAttribute:noop,querySelector:make,querySelectorAll:()=>[],getContext:()=>({})}}
 const document={...make(),body:make(),createElement:make,getElementById(id){if(!elements.has(id))elements.set(id,make());return elements.get(id)}};
-const game=vm.createContext({document,resized:false,window:{addEventListener:noop},assert,console,setTimeout:noop,clearTimeout:noop,addEventListener:noop,localStorage:{getItem:()=>null,setItem:noop},near:()=>true,visible:()=>true});
+const game=vm.createContext({document,art:{},resized:false,window:{addEventListener:noop},assert,console,setTimeout:noop,clearTimeout:noop,addEventListener:noop,localStorage:{getItem:()=>null,setItem:noop},near:()=>true,visible:()=>true});
 for(const f of scripts){
  new vm.Script(read(f),{filename:f});
  if(f!=='scene.js')vm.runInContext(read(f),game,{filename:f})
@@ -91,5 +91,23 @@ ready=true;model=5;fuel7=35;fleet[5].neon=2;saveDrive();
 model=0;fleet[5].neon=0;restoreDrive();
 assert.equal(model,5);assert.equal(fleet[5].neon,2);assert.equal(fuel7,35);
 fuel7=0;saveDrive();fuel7=100;restoreDrive();assert.equal(fuel7,0);
-console.log('OK: v6 save migration, M3 GTR, sprint, wash, fuel, vista, parking, lake meet, lamp and traffic light impacts, spawns, chain collision, side impact, player immunity, pursuit, drift, turbo');
+// The automatic cycle must actually reach all seven weather types.
+climate=0;
+const seen=new Set();
+for(seconds=0;seconds<280;seconds+=.1){
+ weather8(.1);seen.add(air8.state);assert(storm>=0&&storm<=1)
+}
+assert.equal(seen.size,7);
+climate=7;for(let i=0;i<200;i++)weather8(.1);
+assert(air8.rain>.99&&air8.ice>.8);
+saveDrive();climate=1;air8.ice=0;restoreDrive();
+assert.equal(climate,7);assert(air8.ice>.8);
+climate=4;for(let i=0;i<300;i++)weather8(.1);
+assert(air8.rain<.01&&storm<.01&&air8.ice<.05);
+for(model=0;model<models.length;model++){
+ cursor8=0;car8(pos);
+ assert(cursor8>360&&cursor8%36===0);
+ assert(buffer8.subarray(0,cursor8).every(Number.isFinite));
+}
+console.log('OK: 3D car meshes, weather transitions, sleet, v6 save migration, M3 GTR, sprint, wash, fuel, vista, parking, lake meet, lamp and traffic light impacts, spawns, chain collision, side impact, player immunity, pursuit, drift, turbo');
 `,game,{timeout:15000})
