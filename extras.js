@@ -322,11 +322,11 @@ function ambientTick(t){
  const d=hypot(pos.x-railX,max(0,abs(trainY()-42-pos.y)-48));
  set(rail.gain,max(0,1-d/131)**2*(1.9+.74*sin(seconds*17)))
 }
-$('track').onclick=()=>$('radio').click();
+$('track').onclick=()=>selectRadio(station+1);
 $('import').onclick=()=>$('audioFile').click();
 $('audioFile').onchange=e=>{
  const files=Array.from(e.target.files||[]);if(!files.length)return;
- for(const old of stations.splice(4))URL.revokeObjectURL(old[2]);
+ for(const old of stations.splice(presetCount))URL.revokeObjectURL(old[2]);
  for(const file of files)stations.push([file.name.replace(/\.[^.]*$/,''),'',URL.createObjectURL(file)]);
- station=3;$('radio').click();e.target.value=''
+ selectRadio(presetCount);e.target.value=''
 };

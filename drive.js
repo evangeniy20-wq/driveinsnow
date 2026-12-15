@@ -14,13 +14,6 @@ function cycleMode(id,values,k){
 $('climate').onclick=()=>{climate=cycleMode('climate',climates,climate);report8();saveDrive()};
 $('lens').onclick=()=>{lens=cycleMode('lens',lensNames,lens);if(lens===6){rotateCam(-pos.a);manualUntil=0}
  else if(lens!==3)rotateCam(.754);resized=true;saveDrive()};
-$('radio').onclick=()=>{
- station=cycleMode('radio',stations.map(s=>s[0]),station);
- radioVersion++;loadingSong=false;
- if(song){song.stop();song.disconnect();song=null}
- if(!+$('musicLevel').value)$('musicLevel').value=previousMusic;
- unlock()
-};
 const held={},fingers=new Map(),buttons={};
 function announce(s){
  $('notice').textContent=s;$('notice').style.opacity=1;
@@ -54,6 +47,11 @@ function clearInput(){endLook();fingers.clear();for(const k in buttons){held[k]=
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{
  if(e.metaKey||e.ctrlKey||e.altKey||e.target===$('plate'))return;
+ if(!paused&&!studioMode&&!e.repeat){
+  if(e.code==='Escape'&&!$('receiver').hidden){closeRadio();return}
+  if(e.code==='KeyF')toggleRadio();
+  if(e.code==='BracketLeft'||e.code==='BracketRight')selectRadio(station+(e.code==='BracketLeft'?-1:1))
+ }
  if(studioMode){if(e.code==='Escape')leaveStudio();return}
  if(!$('garage').hidden){if(e.code==='Escape')$('closeGarage').click();return}
  if(!paused&&!e.repeat){const btn={KeyL:'beams',KeyH:'hazard',KeyQ:'indL',KeyE:'indR',KeyI:'engine'}[e.code];if(btn)$(btn).click()}
@@ -67,7 +65,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{let k=binds[e.code];if(k){held[k]=false;buttons[k].classList.remove('down')}});
 addEventListener('blur',()=>{clearInput();if(ready&&abs(pos.speed)>1&&!paused)setPause(true)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&ready&&!paused)setPause(true)});
-function setPause(show){if(show){document.body.classList.remove('bare6');panorama=false}
+function setPause(show){closeRadio();if(show){document.body.classList.remove('bare6');panorama=false}
  clearInput();paused=show;$('garage').hidden=$('switches').hidden=true;
  if(ready)saveDrive();
  $('sheet').hidden=!show;$('menu').hidden=!show;$('citymap').hidden=true;
@@ -121,7 +119,7 @@ function initSound(){
  let src=audio.createBufferSource();src.buffer=buffer;src.loop=true;src.start();
  function noise(f){let g=audio.createGain(),filter=audio.createBiquadFilter();filter.type='lowpass';filter.frequency.value=f;
  src.connect(filter);filter.connect(g);g.gain.value=0;g.connect(gain);return g}
- skidSound=noise(4200);wind=noise(1650);hit=noise(370);wind10=noise(710);ambientInit(noise);voices7()
+ skidSound=noise(4200);wind=noise(1650);hit=noise(370);radioHiss=noise(2900);wind10=noise(710);ambientInit(noise);voices7()
 }
 // The first gesture unlocks the soundtrack. Use a single looping source
 // with independent gains so pausing and camera changes cannot restart it.
@@ -132,7 +130,7 @@ function syncMix(){
  $('music').setAttribute('aria-pressed',String(music>0));
  $('music').setAttribute('aria-label',music?'Выключить музыку':'Включить музыку');
  swap('sound',sound?'speaker':'mute',sound?'Выключить звук машины':'Включить звук машины');
- if(!audio)return;
+ radioSync();if(!audio)return;
  const t=audio.currentTime;
  gain.gain.setTargetAtTime(paused?0:car*.0046,t,.06);
  lakeMusic()
@@ -144,22 +142,26 @@ function unlock(){
  }
  if(audio.state!=='running')audio.resume().catch(()=>{});
  syncMix();
- if(song||loadingSong||!+$('musicLevel').value)return;
+ if(!isLive()&&+$('musicLevel').value)playLocal(station)
+}
+function playLocal(index){
+ if(song||loadingSong)return;
  loadingSong=true;
- const version=radioVersion;
- fetch(stations[station][2]||'a/'+stations[station][1]+'.mp3').then(r=>r.arrayBuffer()).then(buf=>audio.decodeAudioData(buf)).then(buf=>{
-  if(version!==radioVersion)return;
-  song=audio.createBufferSource();song.buffer=buf;song.loop=!stations[station][2];
-  if(!song.loop)song.onended=()=>{if(version===radioVersion)$('track').click()};
+ const version=radioVersion,source=stations[index];
+ const request=isLive()?reserveTrack():fetch(source[2]||'a/'+source[1]+'.mp3').then(r=>r.arrayBuffer()).then(buf=>audio.decodeAudioData(buf));
+ request.then(buf=>{
+  if(version!==radioVersion||song)return;
+  song=audio.createBufferSource();song.buffer=buf;song.loop=!source[2];
+  if(!song.loop)song.onended=()=>{if(version===radioVersion)selectRadio(station+1)};
   song.connect(songGain);song.start();syncMix()
  }).catch(()=>{
   if(version!==radioVersion)return;
-  loadingSong=false;song=null;$('musicLevel').value=0;syncMix();announce('Не удалось загрузить музыку')
+  loadingSong=false;song=null;announce('Музыка недоступна')
  })
 }
 function firstGesture(e){
- if(!ready||e.target.closest?.('#music,#sound,#stop,#map,#sheet'))return;
- if(!audio||audio.state!=='running')unlock()
+ if(!ready||e.target.closest?.('#music,#sound,#stop,#map,#sheet,#receiver,#fm,#airBadge'))return;
+ if(!audio||audio.state!=='running'||isLive()&&!stream&&!retryRadio)unlock()
 }
 for(const type of ['pointerdown','pointerup','keydown'])document.addEventListener(type,firstGesture,true);
 $('music').onclick=()=>{

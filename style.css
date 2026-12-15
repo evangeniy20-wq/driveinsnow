@@ -331,3 +331,23 @@ body.sideways{--safe-top:env(safe-area-inset-right,0px);--safe-bottom:env(safe-a
  #garage #reg{margin-top:5px}
 }
 #menu .modes{grid-template-columns:repeat(4,minmax(0,1fr))}#spots{overflow-y:auto;min-height:0}
+#fm{font-size:13px;font-weight:800;letter-spacing:1px;color:#bce5fd}
+#fm.live{color:#8bf2cc;border-color:#76deb2}
+#receiver,#airBadge{position:absolute;top:calc(var(--safe-top) + var(--round) + var(--m) + 6px);right:calc(var(--safe-right) + var(--m));pointer-events:auto}
+#airBadge{max-width:min(240px,34%);font-size:12px;padding:7px 12px;gap:7px}
+#airBadge i{width:6px;height:6px;border-radius:50%;background:#ffcf80;flex:none}
+#airTitle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#receiver{width:min(360px,85%);max-height:calc(100% - var(--round) - var(--m) - var(--safe-top) - var(--safe-bottom) - 14px);background:#0b1525f7;z-index:6;border:var(--bd);box-shadow:0 12px 35px #02091388;border-radius:18px;padding:10px 13px;overflow:auto}
+#receiver,#receiver *{touch-action:pan-x pan-y}
+#receiver header,#receiver footer{display:flex;align-items:center;justify-content:space-between;gap:7px}
+#receiver header{letter-spacing:2px;font-size:13px}
+#receiver em{color:#ffda8b;font-style:normal}
+#fmStatus{font-size:12px;line-height:1.45;color:#bcd3ec;margin:2px 0 10px}
+#fmList{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+#receiver button{border-radius:10px;min-height:36px;font-size:13px}
+#receiver button[aria-pressed=true]{background:#fce0a7;color:#102031;font-weight:700}
+#receiver footer{margin-top:9px}
+#receiver #fmClose,#receiver #fmPrev,#receiver #fmNext{font-size:22px;width:42px}
+#fmMute{flex:1}
+@media(max-height:500px),(max-width:500px){#receiver{width:min(430px,85%)}#fmList{grid-template-columns:repeat(3,1fr)}#receiver button{font-size:12px;min-height:32px}#hud nav{gap:5px}}
+.tour #airBadge,.tour #receiver{display:none}

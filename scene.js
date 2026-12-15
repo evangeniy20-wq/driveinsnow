@@ -91,6 +91,8 @@ async function start(){
   })
  }
  restoreDrive();ready=true;
+ if(location.hash==='#radio'){station=4;openRadio()}
+ radioLabel();
  addEventListener('hashchange',()=>{
   // Start with a clean simulation when leaving the test drive, even on Back.
   if(demo81){location.reload();return}

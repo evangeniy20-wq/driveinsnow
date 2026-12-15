@@ -29,7 +29,8 @@ function lakeMusic(){
    player.start();lakeMusic()
   }).catch(()=>{lakeBus=null;lakeLoading=false;lakeRetry=audio.currentTime+30})
  }
- songGain.gain.setTargetAtTime(vol*(lakeBus?1-mix:1),t,.18);
+ const level=vol*(lakeBus?1-mix:1)*(engine?1:.32);
+ songGain.gain.setTargetAtTime(level,t,.18);radioMix(level,t);
  if(lakeBus){
   lakeBus.gain.setTargetAtTime(vol*mix,t,.18);
   lakeFilter.frequency.setTargetAtTime(460+mix*mix*15000,t,.2)

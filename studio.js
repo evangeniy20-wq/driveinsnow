@@ -43,7 +43,7 @@ function saveDrive(){
  if(!ready||studioMode||demo81)return;
  lastSave=seconds;
  try{localStorage.setItem('sever.save4',JSON.stringify({x:pos.x,y:pos.y,a:pos.a,distance,seconds,model,fleet,fuel7,dirt7,cover90,deck10,fuelVersion:1,weather8:{...air8},wet6,
-  engine,high,settled,controlMode,hourMode,far,climate,lens,yaw,railOffset,flightOffset,zoomFactor,station:station<4?station:0,
+  engine,high,settled,controlMode,hourMode,far,climate,lens,yaw,railOffset,flightOffset,zoomFactor,station:station<presetCount?station:0,
   rays:rayPower81,brightness:+$('brightness').value,music:+$('musicLevel').value,car:+$('carLevel').value}))}catch{}
 }
 function restoreDrive(){
@@ -62,7 +62,7 @@ function restoreDrive(){
     const data=p.fleet[i];if(!data)return;
     for(const k in f)f[k]=k==='esp'?!!data[k]:k==='plate'?String(data[k]).slice(0,9):round(num(data[k],0,k==='paint'?palette.length-1:options[k][1].length-1))
    });
-   hourMode=round(num(p.hourMode,0,4));controlMode=round(num(p.controlMode,0,2));station=round(num(p.station,0,3));
+   hourMode=round(num(p.hourMode,0,4));controlMode=round(num(p.controlMode,0,2));station=round(num(p.station,0,presetCount-1));
    if(p.weather8){
     for(const k in air8)if(Number.isFinite(p.weather8[k])){
      const lo=k==='temperature'?-20:k==='wind'?-2:k==='state'?1:0;
