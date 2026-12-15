@@ -56,7 +56,7 @@ function mapSurface8(active){
   baking8=true;g=terrain8.getContext('2d');sw=W;sh=H;sc=density;
   view.x+=ss*mid;view.y+=cs*mid;R=hypot(sw,sh/pitch)*.52/sc;
   ox=sw*.5-sc*(cs*view.x-ss*view.y);oy=sh*.5-sc*pitch*(ss*view.x+cs*view.y);
-  backdrop();lightGround();drawCovers();tracks();riverLife();raceTracks();
+  backdrop();lightGround();drawCovers();riverLife();raceTracks();ruts82();
   for(const f of iceFields)if(visible(f.x,f.y,9)){
    local(f.x,f.y,f.a);sprite(art.slick,0,0,3.8,14,.62*freeze)
   }
@@ -112,11 +112,13 @@ uniform vec3 target,cam,hero;
 uniform vec4 lens,center,weather;
 uniform vec4 lamps[6];
 uniform vec2 heading,sun,solar;
+uniform vec4 mirror;
 varying vec3 mat,baseColor,light,offset;
 varying vec2 shade;
 varying vec3 glint;
 void main(){
  vec3 v=point-target;
+ if(mirror.x<0.)v.z=-v.z;
  float along=dot(v.xy,cam.yx);
  float w=1.-(along*lens.y+v.z*lens.x)/cam.z;
  vec2 screen=vec2(dot(v.xy,vec2(cam.x,-cam.y)),along*lens.x-v.z*lens.y);
@@ -125,6 +127,7 @@ void main(){
  vec3 N=normal;
  vec3 eye=vec3(cam.yx*lens.y,lens.x)*cam.z;
  vec3 V=normalize(eye-v);
+ if(mirror.x<0.)V.z=-V.z;
  vec3 ray=reflect(-V,N);
  float sky=clamp(.53+.5*ray.z,.0,1.);
  vec3 sunDir=normalize(vec3(sun,1.));
@@ -161,7 +164,8 @@ void main(){
 }`;
 const fragment8=`
 precision highp float;
-uniform sampler2D roadPic,atlas;
+uniform sampler2D roadPic,atlas,wetPic;
+uniform vec4 mirror;
 uniform vec4 weather,center;
 uniform vec3 target;
 varying vec3 mat,baseColor,light,offset;
@@ -181,6 +185,30 @@ void main(){
   vec3 reflection=texture2D(roadPic,mat.xy+vec2(.0003*grain,-.023-.006*grain)).rgb;
   c+=max(vec3(0.),reflection-c)*mask*weather.w*(.14+.7*slush);
   c+=vec3(.11,.15,.19)*center.z*mask*max(.0,grain+slush-.89);
+  if(mirror.x>0.){
+   // A reflection is only visible on ice, wet asphalt and puddles. Keep the
+   // distortion fixed to the world so the puddles do not swim with the view.
+   vec2 delta=(xy-vec2(-231.,545.))/vec2(93.,77.);
+   float ice=1.-smoothstep(.88,1.,dot(delta,delta));
+   float lane=1.;
+   if(max(abs(xy.x),abs(xy.y))<428.){
+    float bend=sin(3.141593*clamp((-xy.y-14.)/136.,0.,1.));
+    float xv=abs(xy.x)<41.?xy.x-29.*bend*bend:xy.x;
+    vec2 gap=abs(mod(vec2(xv,xy.y)+42.,84.)-42.);
+    lane=1.-smoothstep(5.1,7.35,min(gap.x,gap.y));
+   }else if(ice<.001)lane=1.-smoothstep(.27,.53,l);
+   float pool=.5+.24*sin(xy.x*1.6+sin(xy.y*.78))+.19*sin(xy.y*1.15+sin(xy.x*2.7))+.13*grain;
+   float wet=smoothstep(.04,.77,weather.w);
+   float flux=max(.48*ice,wet*lane*(.16+.42*smoothstep(.18,.79,pool))*(1.-.49*center.z));
+   vec2 uv=gl_FragCoord.xy*mirror.zw;
+   float ripple=(grain-.5)*(.48+.42*slush)+.28*sin(xy.y*43.2+xy.x*4.);
+   uv+=vec2(.65*ripple,2.95*ripple)*mirror.zw;
+   vec2 spread=vec2(0.,2.8+1.6*grain)*mirror.zw;
+   vec4 ref=texture2D(wetPic,uv)*.55+.225*(texture2D(wetPic,uv+spread)+texture2D(wetPic,uv-spread));
+   vec3 tint=vec3(.87,.93,1.);
+   c=c*(1.-flux*ref.a)+flux*ref.rgb*tint;
+   c+=flux*max(vec3(0.),ref.rgb-.54)*.35;
+  }
   c+=vec3((grain-.5)*.021);
  }else if(m<.5)c*=light;
  else if(m<2.5){
@@ -237,7 +265,7 @@ function renderer8(){
   gl.vertexAttribPointer(loc,3,gl.FLOAT,false,48,i*12);gl.enableVertexAttribArray(loc)
  });
  const uniforms={};
- for(const n of ['target','cam','hero','lens','center','weather','lamps[0]','heading','sun','solar','roadPic','atlas'])uniforms[n]=gl.getUniformLocation(program,n);
+ for(const n of ['target','cam','hero','lens','center','weather','lamps[0]','heading','sun','solar','mirror','wetPic','roadPic','atlas'])uniforms[n]=gl.getUniformLocation(program,n);
  function texture(n){
   gl.activeTexture(gl.TEXTURE0+n);
   gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
@@ -245,16 +273,24 @@ function renderer8(){
   for(const key of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,key,gl.LINEAR)
  }
  texture(1);
- const tex=atlas8();
+ const tex=atlas8();let plate=number82();
  const upload=src=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
  upload(tex);tex.width=tex.height=1;gl.uniform1i(uniforms.atlas,1);
  gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+ texture(2);
+ gl.uniform1i(uniforms.wetPic,2);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+ let mw=1,mh=1;
  texture(0);gl.uniform1i(uniforms.roadPic,0);
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
  return (active,terrain)=>{
   if(gl.isContextLost())throw Error('WebGL context lost');
   if(node.width!==sw||node.height!==sh){node.width=sw;node.height=sh}
-  gl.viewport(0,0,sw,sh);gl.clearColor(0,0,0,horizon81()?0:1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  if(plate!==number82()){
+   plate=number82();gl.activeTexture(gl.TEXTURE1);
+   gl.texSubImage2D(gl.TEXTURE_2D,0,1920,1024,gl.RGBA,gl.UNSIGNED_BYTE,plate);
+   gl.generateMipmap(gl.TEXTURE_2D);gl.activeTexture(gl.TEXTURE0)
+  }
   upload(terrain8);
   const {p,l,d,cx,cy}=eye8;
   gl.uniform3f(uniforms.target,view.x,view.y,0);
@@ -273,7 +309,29 @@ function renderer8(){
   }
   gl.uniform4fv(uniforms['lamps[0]'],array);
   const data=geometry8(active,...terrain);
-  gl.bufferData(gl.ARRAY_BUFFER,data,gl.STREAM_DRAW);gl.drawArrays(gl.TRIANGLES,0,data.length/12);
+  gl.bufferData(gl.ARRAY_BUFFER,data,gl.STREAM_DRAW);
+  const reflect=mirrors82();
+  if(reflect){
+   // Reuse the current depth buffer at reduced resolution. Omitting the
+   // first two triangles excludes the ground and prevents feedback.
+   const ratio=min(quality===2?.62:.43,(quality===2?980:630)/sw);
+   const W=max(1,round(sw*ratio)),H=max(1,round(sh*ratio));
+   gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);
+   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+   gl.uniform4f(uniforms.mirror,-1,0,0,0);
+   gl.drawArrays(gl.TRIANGLES,6,data.length/12-6);
+   gl.activeTexture(gl.TEXTURE2);
+   if(mw!==W||mh!==H){
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+    mw=W;mh=H
+   }
+   gl.copyTexSubImage2D(gl.TEXTURE_2D,0,0,0,0,0,W,H);
+   gl.activeTexture(gl.TEXTURE0)
+  }
+  gl.viewport(0,0,sw,sh);gl.clearColor(0,0,0,horizon81()?0:1);
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.uniform4f(uniforms.mirror,reflect?1:0,0,1/sw,1/sh);
+  gl.drawArrays(gl.TRIANGLES,0,data.length/12);
   return node
  }
 }

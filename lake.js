@@ -37,7 +37,7 @@ function lakeMusic(){
 }
 function iceLight71(active){
  if(!quality||!near(-231,545,140))return;
- for(const c of [pos,...active]){
+ if(!baking8)for(const c of [pos,...active]){
   if(((c.x+231)/91)**2+((c.y-545)/75)**2>1||!visible(c.x,c.y,6))continue;
   const idx=(round((PI-c.a-yaw)*100/TAU)%100+100)%100;
   const img=c===pos?frameCar(idx,model):paintCar(idx,(c.color||0)%5);

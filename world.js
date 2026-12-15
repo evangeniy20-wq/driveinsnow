@@ -24,7 +24,7 @@ function road(x,y){
  return {i,j,dx,dy,v,h};
 }
 const pos={x:2,y:45,a:0,vx:0,vy:0,steer:0,rev:0,slip:0,speed:0},view={x:2,y:45,z:1},
-  cars=[], parked=[],objects=[],tiles=[],decks=[],lamps=[], houses=[], crossings=[],parks=[], traces=[],spray=[];
+  cars=[], parked=[],objects=[],tiles=[],decks=[],lamps=[], houses=[], crossings=[],parks=[],spray=[];
 let sd=59488;
 function rnd(a,b){sd=(Math.imul(sd,1664525)+1013904223)>>>0;return a+(sd/4294967296)*(b-a)}
 function prop(t,x,y,size,kind=0,rot=0){let obj={t,x,y,size,kind,rot,depth:ss*x+cs*y};objects.push(obj);return obj}

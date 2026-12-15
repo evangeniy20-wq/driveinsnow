@@ -148,7 +148,7 @@ function renderScale(){if(horizon81())return sh/12.3*clamp(zoomFactor*(far?.79:1
 const clips=[];
 let following=null,replayClock=0,tone=0,capture=false,writer=null,recordCanvas=null,recordStream=null;
 function resetJourney(){
- clearWrecks();reset6();pos.spin=0;shards5.length=rubber5.length=0;for(const c of runners5)c.mark=0;
+ resetSnow82();clearWrecks();reset6();pos.spin=0;shards5.length=rubber5.length=0;for(const c of runners5)c.mark=0;
  if(seconds===0){charge5=1;cool5=0;railOffset=flightOffset=0}
  clips.length=mist.length=plumes.length=0;lastMist=-1;settled=shiftDip=rollMotion=pitchMotion=rollRate=pitchRate=0
 }
@@ -158,10 +158,10 @@ function sample(){
   if(c.hidden||c.active===false||abs(pos.x-c.x)>148||abs(pos.y-c.y)>148)continue;
   traffic.push([c,c.x,c.y,c.a,c.v,c.braking,c.blink,c.active,c.boarding,c.phase,c.damage,c.dent,c.racing,c.wreck])
  }
- return {p:{...pos},view:{...view},traffic,weather:{...air8},wet6,seconds,lightTime,storm,settled,braking,engine,blink,high,drift,rollMotion,pitchMotion,yaw,zoomFactor,lens,hourMode,far}
+ return {snowClock:snow82.clock,p:{...pos},view:{...view},traffic,weather:{...air8},wet6,seconds,lightTime,storm,settled,braking,engine,blink,high,drift,rollMotion,pitchMotion,yaw,zoomFactor,lens,hourMode,far}
 }
 function setSample(a){
- Object.assign(pos,a.p);Object.assign(view,a.view);
+ snow82.clock=a.snowClock;Object.assign(pos,a.p);Object.assign(view,a.view);
  for(const c of cars)c.hidden=true;
  for(const c of service)c.active=false;
  for(const [c,x,y,ang,v,br,bl,on,boarding,phase,damage,dent,racing,wreck] of a.traffic){

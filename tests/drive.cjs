@@ -123,5 +123,38 @@ model=5;lens=6;$('rays').value=38;$('rays').oninput();
 const stored=saved;demo81=true;model=3;rayPower81=0;lens=0;saveDrive();
 assert.equal(saved,stored);demo81=false;restoreDrive();
 assert.equal(rayPower81,.38);assert.equal(lens,6);assert.equal(model,5);
-console.log('OK: daylight, clouds, shadows, test-drive isolation, 3D car meshes, weather transitions, sleet, v6 save migration, M3 GTR, sprint, wash, fuel, vista, parking, lake meet, lamp and traffic light impacts, spawns, chain collision, side impact, player immunity, pursuit, drift, turbo');
+// Tracks are spatial, not tied to elapsed time or the rendering frame rate.
+toSpot(2,32,0);air8.depth=.93;storm=.57;air8.rain=0;climate=2;model=5;
+const fresh82=resistance82(pos);
+assert(fresh82>.36);
+assert(snowCover82(10,32)>snowCover82(2,32));
+assert(snowCover82(612,-166)===0);
+assert(snowCover82(-231,545)<snowCover82(2,32));
+pos.speed=10;
+for(let n=0;n<27;n++){pos.y=39-n*.39;seconds+=.039;snowStep82(.039)}
+pos.y=32;
+assert(snow82.marks.length>15 && snow82.cells.size>30 && snow82.chips.length);
+assert(resistance82(pos)<fresh82*.76,'No rolling resistance reduction inside the ruts');
+assert(pos.wheel82>0 && pos.wheel82<TAU);
+const packed82=resistance82(pos);
+snow82.clock+=.24;
+assert(resistance82(pos)>packed82);
+snow82.clock+=1;
+assert.equal(resistance82(pos),fresh82);
+const count82=snow82.marks.length;
+pos.y=90;seconds+=.01;tyre82(pos,true);
+assert.equal(snow82.marks.length,count82,'Teleport must not leave a trail');
+resetSnow82();assert(!snow82.cells.size && !snow82.chips.length && !snow82.marks.length);
+const plow82={x:2,y:32,a:0,v:5,special:'plow'};
+tyre82(plow82,false);plow82.y=31;tyre82(plow82,false);
+assert(pressed82(2,32.4)>.9);
+quality=0;wet6=.9;assert(!mirrors82());quality=1;assert(mirrors82());
+wet6=0;assert(!mirrors82());toSpot(-231,586,0);assert(mirrors82());
+for(model=0;model<models.length;model++){
+ for(let i=0;i<3;i++){
+  Object.assign(fleet[model],{kit:i,camber:i,glass:i,clearance:i,spoiler:i});
+  cursor8=0;car8(pos);assert(cursor8/36>1250);assert(buffer8.subarray(0,cursor8).every(Number.isFinite))
+ }
+}
+console.log('OK: snow packing, tyre spin, recovery, plow, wet road and lake reflections, six vehicle profiles, daylight, clouds, shadows, test-drive isolation, 3D car meshes, weather transitions, sleet, v6 save migration, M3 GTR, sprint, wash, fuel, vista, parking, lake meet, lamp and traffic light impacts, spawns, chain collision, side impact, player immunity, pursuit, drift, turbo');
 `,game,{timeout:15000})

@@ -99,13 +99,27 @@ async function start(){
  openLink7();info();$('load').hidden=true;requestAnimationFrame(frame)
 }
 function openLink7(){
- if(location.hash==='#sunset'){
+ const wet=location.hash==='#slush',powder=location.hash==='#powder';
+ if(wet||powder||location.hash==='#sunset'){
   demo81=true;$('new').textContent='Выйти из демо';$('saveHint').hidden=true;
   model=5;lens=6;enabled8=true;label8();hourMode=4;climate=1;
   far=false;zoomFactor=1;view.z=1;manualUntil=0;engine=true;fuel7=100;
   storm=.16;wet6=.33;Object.assign(air8,{travel:81,rain:0,fog:.048,gust:.12,ice:0,depth:.19,state:1,temperature:-5,snow:.16});
-  toSpot(142,82,-PI/2);changeHour();report8();$('lens').querySelector('span').textContent=lensNames[lens];
-  announce('Закат на мосту · пробная поездка');return
+  if(wet){
+   hourMode=4;climate=5;storm=.37;wet6=.91;zoomFactor=1.28;
+   Object.assign(air8,{rain:.86,fog:.16,gust:.29,depth:.11,state:5,temperature:-1,snow:.37});
+   toSpot(2,45,0);rotateCam(.56)
+  }else if(powder){
+   hourMode=3;climate=2;storm=.57;wet6=.19;lens=0;zoomFactor=1.19;
+   Object.assign(air8,{rain:0,fog:.14,gust:.21,depth:.93,state:2,temperature:-7,snow:.57});
+   toSpot(...dests[1].slice(1));rotateCam(.75)
+  }else toSpot(142,82,-PI/2);
+  if(wet||powder){
+   if(!quality){quality=1;labelQuality();resize()}
+   Object.assign(fleet[5],{paint:0,spoiler:2,clearance:0,wheels:1})
+  }
+  changeHour();report8();$('lens').querySelector('span').textContent=lensNames[lens];
+  announce((wet?'Мокрый асфальт':powder?'Свежий снег':'Закат на мосту')+' · пробная поездка');return
  }
 
 
@@ -236,18 +250,6 @@ function tileGround(){
    sprite(art.shade,o.x,o.y+1,o.w*1.65,o.d*1.69,.58)
   }else sprite(art.shade,o.x,o.y+.3,2.1,1.48,.67)
  }
-}
-function tracks(){
- base();
- // Tire trails under the lights
- g.lineCap='round';
- for(let i=1;i<traces.length;i++){
-  const curr=traces[i],prev=traces[i-1];
-  if(curr.t>seconds||!visible(curr.x,curr.y,2)||curr.t-prev.t>.18||hypot(curr.x-prev.x,curr.y-prev.y)>2)continue;
-  g.globalAlpha=max(0,1-(seconds-curr.t)/(11-6.7*storm))*(curr.drift?.94:curr.skid?.71:.48);
-  for(let s of [-.88,.88])line(curr.x+s*curr.rx,curr.y+s*curr.ry,prev.x+s*prev.rx,prev.y+s*prev.ry,curr.drift?.29:.18,curr.drift?'#060d18':'#0c1826')
- }
- g.globalAlpha=1;
 }
 function lighting(){
  base();g.globalCompositeOperation='lighter';
@@ -485,7 +487,9 @@ function paintTile(i,j,scale){
  return c
 }
 function backdrop(){
- const scale=min(res,quality===2?42:quality?34:22,sc<res*.65?res*.66:res);
+ // The far camera covers many blocks. Bound cached tile density to the detail
+ // the road texture can display, especially on high-DPI phones.
+ const scale=min(res,baking8&&horizon81()?(cpu8?10:17):quality===2?42:quality?34:22,sc<res*.65?res*.66:res);
  const ratio=sc/scale,blockPx=TILE*ratio;
  const ang=yaw,d=cos(ang-.754),e=sin(ang-.754);
  const ex=abs(d)*sw*.51+abs(e)*sh*.57/pitch+5,ey=abs(e)*sw*.51*pitch+abs(d)*sh*.57+5;
@@ -557,7 +561,7 @@ function scene(){
  ox=sw*.5-sc*(cs*view.x-ss*view.y)+bump*rand(-3,3);
  oy=sh*.554-sc*pitch*(ss*view.x+cs*view.y)+bump*rand(-3,3);
  R=hypot(sw,sh/pitch)*.535/sc;
- backdrop();lightGround();drawCovers();tracks();riverLife();raceTracks();
+ backdrop();lightGround();drawCovers();riverLife();raceTracks();ruts82();
  if(near(126,view.y,35)){
   base();g.globalCompositeOperation='lighter';
   for(let n=0;n<260;n++){
@@ -675,7 +679,7 @@ function frame(ms){
   cameraStep(dt);saveMoment()
  }else if(studioMode==='replay')replayStep(dt);
  if(!paused||resized||studioMode==='replay'){
-  sc=renderScale();if(!world8())scene();fogBeams81();shafts81();birds();if(!garage7(pos.x,pos.y))snowAir(paused&&studioMode!=='replay'?0:dt);veil8();atmosphere();
+  sc=renderScale();if(!world8())scene();powder82();fogBeams81();shafts81();birds();if(!garage7(pos.x,pos.y))snowAir(paused&&studioMode!=='replay'?0:dt);veil8();atmosphere();
   shoreTalk();vista7();finishLight();if(studioMode==='photo')photoGrade();
   present();project8=false;resized=false;
   if(capture||writer)captureFrame();

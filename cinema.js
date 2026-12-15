@@ -239,7 +239,7 @@ function wheelDust(active){
   const m=plumes[i],a=seconds-m.t;
   if(a>.89||a<0){plumes.splice(i,1);continue}
   flat(m.x+m.vx*a,m.y+m.vy*a,.13+a*.27);
-  sprite(art.puff,0,0,(.25+a*2.7)*m.r,.29+a*1.59,(.18+storm*.16)*(1-a/.89))
+  sprite(art.puff,0,0,(.25+a*2.7)*m.r,.29+a*1.59,(.065+storm*.086)*(1-a/.89))
  }
 }
 

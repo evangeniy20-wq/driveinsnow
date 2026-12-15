@@ -160,7 +160,7 @@ $('traction').onclick=()=>{fleet[model].esp=!fleet[model].esp;dashboardInfo()};
 for(const [id,val] of [['indL',-1],['hazard',2],['indR',1]])$(id).onclick=()=>{blink=blink===val?0:val;dashboardInfo()};
 function update(dt){
  const v=pos.speed,config=fleet[model],stiff=[5.7,8.5,12][config.suspension];
- action5(dt);driveStep(dt);northStep(dt);winterStep(dt);
+ action5(dt);driveStep(dt);northStep(dt);winterStep(dt);snowStep82(dt);
  const accel=clamp((pos.speed-v)/dt,-12,10);
  const roll=pos.steer*clamp(pos.speed/11,-1,1)*(1+.25*(config.clearance-1))*8/stiff;
  const rate=stiff*stiff;

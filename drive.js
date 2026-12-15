@@ -79,7 +79,7 @@ function setPause(show){if(show){document.body.classList.remove('bare6');panoram
 function toSpot(x,y,a){
  exitRide();resetJourney();resetWinter();
  Object.assign(pos,{x,y,a,vx:0,vy:0,steer:0,rev:0,slip:0,speed:0});
- view.x=x;view.y=y;if(lens===6)rotateCam(-a);traces.length=0;spray.length=0;
+ view.x=x;view.y=y;if(lens===6)rotateCam(-a);spray.length=0;
  resetLocalTraffic(x,y);
  drift=0;bump=0;revHold=0;braking=false;mapTime=0;setPause(false)
 }
@@ -331,7 +331,9 @@ function driveStep(dt){
  let power=0;
  const handbrake=held.go&&held.back;
  const driveSlide=engine&&held.slide&&!held.back&&fwd>=-.1;
- const slick=clamp(roadSlip6()+iceAt(p.x,p.y)*.36*freeze+storm*.45+air8.ice*.48+air8.depth*.085+(pavedForest()?.31:bridgeView()*.36),0,1);
+ const loose=snow82.depth=resistance82(p);
+ const resistance=loose*(.49+.097*spd)*[.98,1.07,1,.71,.76,1.06][model];
+ const slick=clamp(roadSlip6()+loose*.33+iceAt(p.x,p.y)*.36*freeze+storm*.45+air8.ice*.48+air8.depth*.085+(pavedForest()?.31:bridgeView()*.36),0,1);
  const request=driveSlide?clamp((spd-3)/3,0,1):0;
  drift+=(request-drift)*(1-exp(-dt*(driveSlide?9:5.7-slick*1.9)));
  if(fwd<0||spd<2||held.back)drift=0;
@@ -350,7 +352,7 @@ function driveStep(dt){
  if(!engine)power=held.back&&fwd>.08?-min(fwd/dt,10.7):0;
  if(turbo5&&fwd>=0)power+=9*clamp((44-fwd)/9,0,1);
  if(fuel7<=0&&power>0&&fwd>5)power=0;
- if(power*fwd>=0)power*=thrust()*(1-.46*shiftDip);
+ if(power*fwd>=0)power*=(1-.17*loose)*thrust()*(1-.46*shiftDip);
  if(drift>.015){
   // Separate the direction of travel from body yaw. The rear slides out
   // under power, then aligns with momentum as grip returns.
@@ -361,13 +363,13 @@ function driveStep(dt){
   const angle=slip+(target-slip)*(1-exp(-dt*response));
   const turn=(p.steer*(counter?.59:.88)+.16*slip)*min(1.76,17/max(6,spd))*clamp(spd/6,0,1);
   const course=p.a-slip+turn*dt;
-  const speed=max(0,spd+dt*(power-.54-.0026*spd*spd-.023*spd-abs(slip)*.94));
+  const speed=max(0,spd+dt*(power-resistance-.54-.0026*spd*spd-.023*spd-abs(slip)*.94));
   p.a=course+angle;
   p.vx=sin(course)*speed;p.vy=-cos(course)*speed;
   fx=sin(p.a);fy=-cos(p.a);rx=-fy;ry=fx
  }else{
   fwd+=power*dt;
-  fwd=Math.sign(fwd)*max(0,abs(fwd)-dt*(.54+.0026*fwd*fwd+.023*abs(fwd)));
+  fwd=Math.sign(fwd)*max(0,abs(fwd)-dt*(resistance+.54+.0026*fwd*fwd+.023*abs(fwd)));
   let yawRate=[1,1.09,.97,.88,.86,1.12][model]*p.steer*clamp(fwd*.226,-1.62,1.75)/(1+.038*max(0,spd-5))*(handbrake?1.7:1);
   p.a+=yawRate*dt;
   let grip=handbrake?1.45:(braking?5.5:8.7)-min(3.2,spd*.16);
@@ -387,14 +389,12 @@ function driveStep(dt){
  if(!engine)p.rev=0;else p.rev+=(min(1,(abs(p.speed)%9)*.081+(.075+(.12*(abs(p.speed)>9)))+(held.go?.13:0)+drift*.31)-p.rev)*(1-exp(-dt*5));
  if((trackTime-=dt)<0&&spd>.8){
   trackTime=.035;
-  traces.push({x:p.x-fx*1.4,y:p.y-fy*1.4,rx,ry,t:seconds,skid:p.slip>2||braking||held.go&&spd<6,drift:drift>.2&&p.slip>1.3});
   if(drift>.2&&p.slip>1.3)for(let k of [-.88,.88]){
    const w=rand(.35,1.05)*drift;
-   spray.push({x:p.x-fx*1.52+rx*k,y:p.y-fy*1.52+ry*k,vx:p.vx*.12-fx*2+rx*k*rand(1,3),vy:p.vy*.12-fy*2+ry*k*rand(1,3),t:seconds,s:w+.45})
+   spray.push({x:p.x-fx*1.52+rx*k,y:p.y-fy*1.52+ry*k,vx:p.vx*.12-fx*2+rx*k*rand(1,3),vy:p.vy*.12-fy*2+ry*k*rand(1,3),t:seconds,s:w*.53+.16+loose*.63})
   }
-  if(spd>3)for(let k of [-.9,.9])spray.push({x:p.x-fx*1.75+rx*k,y:p.y-fy*1.75+ry*k,vx:rand(-.45,.45)+rx*k*rand(.12,1),vy:rand(-.45,.45)+ry*k*rand(.12,1),t:seconds,s:clamp(.17+spd*.022+p.slip*.081,.14,.95)})
+  if(spd>3)for(let k of [-.9,.9])spray.push({x:p.x-fx*1.75+rx*k,y:p.y-fy*1.75+ry*k,vx:rand(-.45,.45)+rx*k*rand(.12,1),vy:rand(-.45,.45)+ry*k*rand(.12,1),t:seconds,s:clamp(.075+spd*.009+p.slip*.043+loose*.62,.11,.86)})
  }
- while(traces.length&&seconds-traces[0].t>11)traces.shift();
  while(spray.length&&seconds-spray[0].t>1.3)spray.shift();
  if(sight.id!==null&&spd>1.3)endLook();
  const look=lens===2?0:lens===6?.17:far?.55:lens===4?.38:.31,coef=1-exp(-dt*(sight.id===null&&lens!==2?5.6:14));

@@ -21,6 +21,7 @@ function sunPosition(h){
 }
 $('brightness').oninput=()=>{sky.brightness=+$('brightness').value/100;resized=true;saveDrive()};
 function lightGround(){
+ freshSnow82();
  g.resetTransform();g.globalCompositeOperation='multiply';
  box(0,0,sw,sh,sky.ground);g.globalCompositeOperation='source-over';
  cloudShade81();
