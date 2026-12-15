@@ -6,14 +6,62 @@ const scripts=Array.from(read('index.html').matchAll(/<script defer src="([^"?]+
 const noop=()=>{},elements=new Map();
 function make(){return {style:{},classList:{add:noop,remove:noop,toggle:noop},addEventListener:noop,append:noop,appendChild:noop,setAttribute:noop,querySelector:make,querySelectorAll:()=>[],getContext:()=>({})}}
 const document={...make(),body:make(),createElement:make,getElementById(id){if(!elements.has(id))elements.set(id,make());return elements.get(id)}};
-const game=vm.createContext({document,art:{},resized:false,window:{addEventListener:noop},assert,console,setTimeout:noop,clearTimeout:noop,addEventListener:noop,localStorage:{getItem:()=>null,setItem:noop},near:()=>true,visible:()=>true});
+const game=vm.createContext({document,art:{},resized:false,sc:21,sw:844,sh:390,window:{addEventListener:noop},assert,console,setTimeout:noop,clearTimeout:noop,addEventListener:noop,localStorage:{getItem:()=>null,setItem:noop},near:()=>true,visible:()=>true});
 for(const f of scripts){
  new vm.Script(read(f),{filename:f});
  if(f!=='scene.js')vm.runInContext(read(f),game,{filename:f})
 }
 vm.runInContext(`
-assert.equal(dests.length,28);
+assert.equal(dests.length,34);
 assert.equal(hot6,false);
+assert.equal(districtStart83,28);
+assert.equal(centres83.length,2);
+assert(huts83.length>=15&&retail83.length>100);
+assert.equal(courts83.length,4);
+for(const [name,x,y] of dests.slice(districtStart83))assert.equal(area83(x,y),name);
+const current83=$('spots').querySelectorAll,buttons83=dests.map(()=>({}));
+$('spots').querySelectorAll=()=>buttons83;
+$('areas83').onclick();
+assert.equal(buttons83.filter(b=>!b.hidden).length,6);
+$('places7').onclick();
+assert.equal(buttons83.filter(b=>!b.hidden).length,7);
+$('spots').querySelectorAll=current83;
+for(const c of courts83){
+ let high=0,hits=0;
+ for(let i=0;i<248;i++){
+  const {players,balls}=fight83(c,i/60);
+  assert.equal(players.length,6);
+  assert(players.every(p=>Number.isFinite(p.x+p.y+p.h+p.throw83.reach)&&p.h>.55&&p.j>=0&&p.j<4));
+  for(const b of balls){
+   assert(Number.isFinite(b.x+b.y+b.z+b.r)&&b.r>0&&b.z>0);
+   if(b.r>.1)high=max(high,b.z);
+   if(b.z<.7&&b.r<.08)hits++
+  }
+ }
+ assert(high>2.9&&hits>0,'Missing snowball arc or burst');
+}
+for(const o of [...centres83,...huts83]){
+ assert(!houses.some(b=>abs(o.x-b.x)<(o.w+b.w)/2&&abs(o.y-b.y)<(o.d+b.d)/2));
+ const actor={x:o.x,y:o.y+o.d/2+.92,a:0,vx:0,vy:0};curbs(actor);
+ assert(actor.y>o.y+o.d/2+2.48,'Building has no collision');
+}
+// The curb is visual. Keep the entrances open all the way from the road.
+for(const [x,from,to] of [[210,-3,-28],[-210,248,224],[42,248,196],[-378,248,239]]){
+ for(let y=from;y>=to;y-=.4){
+  const actor={x,y,a:0,vx:0,vy:0};curbs(actor);
+  assert(hypot(actor.x-x,actor.y-y)<.02,'Blocked entrance at '+x+','+y)
+ }
+}
+for(const q of [0,1,2]){
+ quality=q;cursor8=0;
+ for(const o of centres83)mall83(o);
+ for(const o of huts83.slice(0,4))cabin83(o);
+ for(const f of retail83.slice(0,4))facade83(f);
+ snowman83(2,0);
+ for(let i=0;i<3;i++)driftSurface83({x:1,y:2,w:1,d:2,seed:.58},1,10);
+ assert(buffer8.subarray(0,cursor8).every(Number.isFinite));
+}
+quality=1;cursor8=0;
 const p6={...pos};
 for(const [name,x,y,a] of dests.slice(15)){
  const actor={x,y,a,vx:0,vy:0};curbs(actor);assert(hypot(actor.x-x,actor.y-y)<.2,'Blocked spawn: '+name);
@@ -156,5 +204,5 @@ for(model=0;model<models.length;model++){
   cursor8=0;car8(pos);assert(cursor8/36>1250);assert(buffer8.subarray(0,cursor8).every(Number.isFinite))
  }
 }
-console.log('OK: snow packing, tyre spin, recovery, plow, wet road and lake reflections, six vehicle profiles, daylight, clouds, shadows, test-drive isolation, 3D car meshes, weather transitions, sleet, v6 save migration, M3 GTR, sprint, wash, fuel, vista, parking, lake meet, lamp and traffic light impacts, spawns, chain collision, side impact, player immunity, pursuit, drift, turbo');
+console.log('OK: district map, mall access, store collisions, snowballs, retail geometry, snow packing, tyre spin, recovery, plow, wet road and lake reflections, six vehicle profiles, daylight, clouds, shadows, test-drive isolation, 3D car meshes, weather transitions, sleet, v6 save migration, M3 GTR, sprint, wash, fuel, vista, parking, lake meet, lamp and traffic light impacts, spawns, chain collision, side impact, player immunity, pursuit, drift, turbo');
 `,game,{timeout:15000})

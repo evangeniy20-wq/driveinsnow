@@ -62,6 +62,7 @@ function house8(o){
  if(max(0,tx-rx,ty-ry)<min(tx+rx,ty+ry,(h+1)/(eye8.d*eye8.p))){
   box8(x,y,0,w*2,d*2,.43,'#273445',0,xyz8,'#697c93');return
  }
+ if(o.retail){if(kind==="mall")mall83(o);else cabin83(o);return}
  const id=o.design??({tower:3,hut:6,mill:0,control:7,terminal:3,depot:4,cafe:2}[kind]??1);
  const shop=shops8.indexOf(o.store??({hut:'ОЗЁРЫ',cafe:'КОФЕ',terminal:'ВЫЛЕТ'}[kind]||'СЕВЕР'));
  for(let j=0;j<4;j++){
@@ -81,24 +82,26 @@ function house8(o){
   beam(0,h-.23,len*2+.24,.29,.26,'#78879a');
   beam(0,.01,len*2,.36,.15,'#354050');
   if(h>7){
-   const storeHeight=clamp(h/rows*.218,2.4,3.8);
+   const front=o.shops83?.find(t=>t.j===j);
+   const storeHeight=front?3.96:clamp(h/rows*.218,2.4,3.8);
    beam(0,storeHeight-.15,2*len,.18,.39,'#526278');
-   if(shop>=0&&kind!=='mill'&&kind!=='depot'){
+   if(front)facade83(front);
+   else if(shop>=0&&kind!=='mill'&&kind!=='depot'){
     const z=storeHeight+.94;
     face8(point(-3.1,z,.16),point(3.1,z,.16),point(3.1,z-1.11,.16),point(-3.1,z-1.11,.16),gray8,7,(522+shop%3*510)/2048,(1512+floor(shop/3)*130)/2048,496/2048,114/2048)
    }
    for(const s of [-1,1]){
-    beam(s*len*.7,0,.26,storeHeight,.28,'#58616c');
+    if(!front)beam(s*len*.7,0,.26,storeHeight,.28,'#58616c');
     if([1,4,5].includes(id)){
      const step=(h-3)/max(2,round(h/3.15)-1);
-     for(let z=3.22;z<h-1.8;z+=step){
+     for(let z=front?4.06:3.22;z<h-1.8;z+=step){
       beam(s*len*.57,z,2.95,.19,1,'#768491');
       beam(s*len*.57,z+.2,2.96,.69,1.04,'#314055');
       beam(s*len*.57,z+.89,3.05,.11,1.08,'#dfeafa')
      }
     }
    }
-   for(let n=0;n<3;n++){
+   if(!front)for(let n=0;n<3;n++){
     const f=sin(seconds*.21+n*7+x+y),p=point((n-1)*len*.47+f*1.35,.1,.036);
     box8(...p,.27,.25,1.16,'#202334');box8(p[0],p[1],1.26,.19,.19,.24,'#37323b')
    }
@@ -284,6 +287,14 @@ function pedestrian8(o){
   const foot=s*stride;
   segment(.106*s,foot,.085,.097*s,0,.79,.078,1.04,.106,'#29394c');
   part(.106*s,foot-.045,.01,.149,.245,.114,'#1b2029');
+  if(o.throw83&&s>0){
+   const {lift,reach}=o.throw83;
+   const z=.88+lift*.88+bob;
+   segment(.31,reach,z,.21,0,1.347+bob,.085,1,.115,coat);
+   part(.31,reach,z-.072,.17,.17,.16,'#282e37');
+   if(lift>.06&&reach>-.37)part(.31,reach,z+.07,.159,.159,.14,'#eff7ff');
+   continue
+  }
   segment(.285*s,-foot,.83+bob,.21*s,0,1.347+bob,.074,1,.115,coat);
   segment(.285*s,-foot,.732+bob,.285*s,-foot,.85+bob,.049,1,.082,'#282e37')
  }
@@ -320,6 +331,7 @@ function geometry8(active,width,height,mid){
  cursor8=0;halo8.length=0;
  const corner=(s,t)=>[view.x+cs*s*width*.5+ss*(mid+height*t*.5),view.y-ss*s*width*.5+cs*(mid+height*t*.5),0];
  face8(corner(-1,-1),corner(1,-1),corner(1,1),corner(-1,1),gray8,-1,0,0,1,1);
+ landscape83();
  for(const cell of localProps(R+40))for(const o of cell){
   if(o.t===2)house8(o);
   else if(o.t===0)tree8(o);
@@ -372,7 +384,7 @@ function atmosphere3D8(active){
   for(let n=0;n<3;n++){local(x,y,0,.2+n*.23);disc(0,0,.41,n===1?'#bd6743':'#d4dfe8')}
  }
  if(near(-540,511,60))for(let s of [-1,1])for(let i=0;i<18;i++)pedestrian(-540+s*(29.28+sin(i*4)),475+i*3.58+sin(i+seconds*.6),1,i%5,s<0?1:3,0);
- barriers();exhaust(active);wheelDust(active);extra7();sparks5();air6();airport();
+ barriers();chimney83();exhaust(active);wheelDust(active);extra7();sparks5();air6();airport();
  for(const b of billboards)board(...b);
  g.globalCompositeOperation='lighter';
  for(const [x,y,z,img,w,a,pole] of halo8){

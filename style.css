@@ -300,7 +300,7 @@ body.sideways{--safe-top:env(safe-area-inset-right,0px);--safe-bottom:env(safe-a
  #citymap #chart{width:26vmax}
  #hud nav{gap:4px}
 }
-#places7,#event7{color:#ffe1a3;background:#30261de0;border-color:#ffc78b70;font-size:13px;font-weight:600;padding:8px 13px}
+#places7,#areas83,#event7{color:#ffe1a3;background:#30261de0;border-color:#ffc78b70;font-size:13px;font-weight:600;padding:8px 13px}
 #event7{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--safe-top) + 10px);max-width:39%;min-height:36px}
 #hud #event7:active{transform:translateX(-50%) scale(.97)}
 #hud:has(#event7:not([hidden])) #dashInfo{display:none}

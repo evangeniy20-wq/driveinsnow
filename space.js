@@ -60,7 +60,7 @@ function mapSurface8(active){
   for(const f of iceFields)if(visible(f.x,f.y,9)){
    local(f.x,f.y,f.a);sprite(art.slick,0,0,3.8,14,.62*freeze)
   }
-  weather7(active);iceLight71(active);lakeGround();winterScenes6();localLife(active);festival();city8();drawWalkers();
+  weather7(active);iceLight71(active);lakeGround();winterScenes6();localLife(active);festival();city8();life83();drawWalkers();
   for(const b of stops)if(visible(b.x,b.y,8))passengers(b);
   for(const c of active)if(c.special!=='meet'||abs(c.x-612)>34&&c.y%3<1)beams(c,false);
   beams(pos,true);shadows71(active);
@@ -164,7 +164,7 @@ void main(){
 }`;
 const fragment8=`
 precision highp float;
-uniform sampler2D roadPic,atlas,wetPic;
+uniform sampler2D roadPic,atlas,wetPic,retail;
 uniform vec4 mirror;
 uniform vec4 weather,center;
 uniform vec3 target;
@@ -227,7 +227,7 @@ void main(){
   c+=vec3(.12,.15,.18)*smoothstep(.963,1.,cos(az*4.2-r.z*4.))*(.46+.47*glass);
  }
  else if(m>3.5){
-  vec4 texel=texture2D(atlas,mat.xy);
+  vec4 texel=m>7.5?texture2D(retail,mat.xy):texture2D(atlas,mat.xy);
   if(texel.a<.36)discard;
   if(m<4.5){
    vec3 frost=mix(texel.rgb,vec3(dot(texel.rgb,vec3(.32,.45,.23)))*vec3(2.28,2.4,2.49)+vec3(.008,.066,.073),weather.x)+texel.rgb*center.z*.29;
@@ -238,7 +238,7 @@ void main(){
    c+=max(light-vec3(.38,.47,.6)-weather.x*.5,vec3(0.))*.14;
    c*=.77+.23*smoothstep(.0,2.,offset.z);
   }else if(m<6.5)c=texel.rgb*light*baseColor;
-  else c=texel.rgb*baseColor;
+  else c=texel.rgb*baseColor*(m>7.5?.92+.055*weather.x:1.);
  }
  vec3 haze=mix(vec3(.21,.29,.43),vec3(.76,.82,.86),weather.x);
  float fog=smoothstep(.81,1.96,shade.x)*(.13+.57*weather.z)+weather.z*.19*smoothstep(6.,46.,length(offset.xy));
@@ -265,7 +265,7 @@ function renderer8(){
   gl.vertexAttribPointer(loc,3,gl.FLOAT,false,48,i*12);gl.enableVertexAttribArray(loc)
  });
  const uniforms={};
- for(const n of ['target','cam','hero','lens','center','weather','lamps[0]','heading','sun','solar','mirror','wetPic','roadPic','atlas'])uniforms[n]=gl.getUniformLocation(program,n);
+ for(const n of ['target','cam','hero','lens','center','weather','lamps[0]','heading','sun','solar','mirror','wetPic','retail','roadPic','atlas'])uniforms[n]=gl.getUniformLocation(program,n);
  function texture(n){
   gl.activeTexture(gl.TEXTURE0+n);
   gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
@@ -276,6 +276,8 @@ function renderer8(){
  const tex=atlas8();let plate=number82();
  const upload=src=>gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
  upload(tex);tex.width=tex.height=1;gl.uniform1i(uniforms.atlas,1);
+ gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+ texture(3);upload(streetAtlas83());gl.uniform1i(uniforms.retail,3);
  gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
  texture(2);
  gl.uniform1i(uniforms.wetPic,2);

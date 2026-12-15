@@ -7,7 +7,11 @@ const neon7=f=>[null,art.blue,art.red,art.warm][f.neon];
 $('slow7').onclick=()=>{slow7=(slow7+1)%4;$('slow7').textContent=['Авто','×1','×0.5','×0.25'][slow7]};
 $('places7').onclick=()=>{
  $('special6').textContent='Ещё';suburbs=false;$('mapPage').textContent='За город →';
- $('spots').querySelectorAll('button').forEach((b,i)=>b.hidden=i<21)
+ $('spots').querySelectorAll('button').forEach((b,i)=>b.hidden=i<21||i>=districtStart83)
+};
+$('areas83').onclick=()=>{
+ $('special6').textContent='Ещё';suburbs=false;$('mapPage').textContent='За город →';
+ $('spots').querySelectorAll('button').forEach((b,i)=>b.hidden=i<districtStart83)
 };
 function resetWinter(){
  race7=task7=rescue7=null;panorama=false;roll7=0;cheer7=0;scan7=0;
@@ -146,7 +150,7 @@ function winterStep(dt){
  if(!race7&&seconds-last7>8&&runners5.some(c=>c.special==='racer'&&!c.wreck&&near7(c.x,c.y,13))){
   last7=seconds;announce('Гонщик предлагает заезд')
  }
- if(fuel7<=0&&held.go&&seconds-last7>8){last7=seconds;announce('Резерв · карта → Зима 8.2 → АЗС')}
+ if(fuel7<=0&&held.go&&seconds-last7>8){last7=seconds;announce('Резерв · карта → Зима 8.3 → АЗС')}
  if(panorama&&(abs(pos.speed)>1||held.go||held.back||held.slide||cruise))panorama=false;
  const v=hypot(pos.vx,pos.vy);
  if(task7){

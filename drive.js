@@ -89,7 +89,9 @@ $('new').onclick=()=>{
  if(demo81){location.replace(location.href.split('#')[0]);return}
  for(const l of [...lamps,...signals])delete l.fall;fuel7=100;dirt7=0;distance=0;seconds=lightTime=0;blink=0;engine=true;zoomFactor=1;rotateCam(.754);toSpot(...dests[0].slice(1))};
 $('rescue').onclick=()=>{
- if(max(abs(pos.x),abs(pos.y))>429&&!pavedForest()){
+ const area=area83(pos.x,pos.y);
+ if(area)$('streetName').textContent=area;
+ else if(max(abs(pos.x),abs(pos.y))>429&&!pavedForest()){
   const best=dests.slice(7).sort((a,b)=>hypot(a[1]-pos.x,a[2]-pos.y)-hypot(b[1]-pos.x,b[2]-pos.y))[0];
   toSpot(...best.slice(1));return
  }
@@ -413,7 +415,9 @@ function info(){report8();eventHUD();lakeMusic();hud5();hud6();
  $('gear').textContent=gear;$('speed').textContent=s;
  ticks.forEach((b,i)=>{let c=i<round(pos.rev*22)+1?'lit':i>20?'red':'';if(c!==b.className)b.className=c});
  let {v,h,i,j}=road(pos.x,pos.y);
- if(max(abs(pos.x),abs(pos.y))>429&&!pavedForest())$('streetName').textContent=region(pos.x,pos.y);
+ const area=area83(pos.x,pos.y);
+ if(area)$('streetName').textContent=area;
+ else if(max(abs(pos.x),abs(pos.y))>429&&!pavedForest())$('streetName').textContent=region(pos.x,pos.y);
  else if(pavedForest())$('streetName').textContent='Сосновый тракт';
  else if(i===0&&pos.y<-12&&pos.y>-155&&v<7)$('streetName').textContent='Лесной поворот';
  else if(v>6&&h<=6)$('streetName').textContent=(pos.x>block+8&&pos.x<block*2-8)?'Речной мост':south[j+edge];
@@ -450,9 +454,14 @@ function drawMap(full){
  ctx.fillStyle='#7ed6fa';
  for(let p of parks)if(p.winter){ctx.beginPath();ctx.arc(p.x,p.y,full?12:8,0,TAU);ctx.fill()}
  map6(ctx,full);
+ if(!full){
+  ctx.fillStyle='#ffcb86';
+  for(const s of [...huts83,...centres83])if(abs(s.x-pos.x)<118&&abs(s.y-pos.y)<118)
+   ctx.fillRect(s.x-s.w*.46,s.y-s.d*.46,s.w*.92,s.d*.92)
+ }
  if(full){
   dests.forEach(([name,x,y],k)=>{
-   if(hypot(pos.x-x,pos.y-y)<21)return;ctx.fillStyle='#5ce3ff';ctx.strokeStyle='#102234';ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y,32,0,TAU);ctx.fill();ctx.stroke();
+   if(hypot(pos.x-x,pos.y-y)<21)return;ctx.fillStyle=k>=districtStart83?'#ffc68a':'#5ce3ff';ctx.strokeStyle='#102234';ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y,32,0,TAU);ctx.fill();ctx.stroke();
    ctx.font='bold 38px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#001222';ctx.fillText(k+1,x,y+1)
   })
  }
@@ -474,7 +483,7 @@ function closeChart(){setPause(menuBefore)}
 $('map').onclick=$('atlas').onclick=openChart;$('exitMap').onclick=closeChart;
 dests.forEach(([s,x,y,a],k)=>{
  let b=document.createElement('button');b.innerHTML='<b>'+(k+1)+'</b>'+s;
- b.onclick=()=>{if(k>=15)unlock();if(k===12)railOffset=-3-seconds;if(k===13)flightOffset=15-seconds;toSpot(x,y,a);$('streetName').textContent=s;announce(s)};
+ b.onclick=()=>{if(k>=15)unlock();if(k===12)railOffset=-3-seconds;if(k===13)flightOffset=15-seconds;toSpot(x,y,a);if(k>=districtStart83)districtCam83(k);$('streetName').textContent=s;announce(s)};
  $('spots').appendChild(b)
 });
 $('chart').onclick=e=>{

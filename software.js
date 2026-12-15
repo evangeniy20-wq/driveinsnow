@@ -6,6 +6,7 @@ function raster8(){
  const frame=document.createElement('canvas'),out=frame.getContext('2d',{alpha:true});
  const atlas=atlas8(),tex=atlas.getContext('2d').getImageData(0,0,2048,2048).data;
  atlas.width=atlas.height=1;
+ const retail=streetAtlas83().getContext('2d').getImageData(0,0,2048,1024).data;
  let depth,pixels,plate=number82(),mirrorPixels,mirrorDepth;
  const channel=v=>v<0?0:v>255?255:v|0;
  const vec=new Float64Array(15);
@@ -61,7 +62,7 @@ function raster8(){
      const w=1-(along*l+z*p)/d;if(w<.025){behind=true;break}
      const q=1/w;
      vec[t]=cx+(dx*cs-dy*ss)*q*S;vec[t+1]=cy+(along*p-z*l)*q*S;
-     vec[t+2]=q;vec[t+3]=vertices[a+9]*q*2048;vec[t+4]=vertices[a+10]*q*2048
+     vec[t+2]=q;vec[t+3]=vertices[a+9]*q*2048;vec[t+4]=vertices[a+10]*q*(vertices[a+11]===8?1024:2048)
     }
     if(behind)continue;
     const x0=vec[0],y0=vec[1],x1=vec[5],y1=vec[6],x2=vec[10],y2=vec[11];
@@ -110,6 +111,10 @@ function raster8(){
       if(q<depth[k])continue;
       if(mode<4){packed[k]=solid;depth[k]=q;continue}
       const tx=((vec[3]+u*us+v*ut)/q)|0,ty=((vec[4]+u*vs+v*vt)/q)|0,j=(ty*2048+tx)*4;
+      if(mode===8){
+       bytes[k*4]=retail[j]*.93;bytes[k*4+1]=retail[j+1]*.93;bytes[k*4+2]=retail[j+2]*.93;
+       bytes[k*4+3]=255;depth[k]=q;continue
+      }
       if(tex[j+3]<92)continue;
       let R=tex[j],G=tex[j+1],B=tex[j+2];
       if(mode===4){

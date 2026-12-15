@@ -99,6 +99,17 @@ async function start(){
  openLink7();info();$('load').hidden=true;requestAnimationFrame(frame)
 }
 function openLink7(){
+ const area=['mall','market','snowballs','arcade','shops','rocks'].indexOf(location.hash.slice(1));
+ if(area!==-1){
+  const spot=dests[districtStart83+area],day=area===2||area===5;
+  demo81=true;$('new').textContent='Выйти из демо';$('saveHint').hidden=true;
+  model=5;enabled8=true;label8();lens=gpu8?6:0;engine=true;fuel7=100;far=false;view.z=1;manualUntil=0;
+  climate=1;hourMode=day?3:4;storm=.17;wet6=day?.08:.47;
+  Object.assign(air8,{travel:81,rain:0,fog:.045,depth:day?.49:.16,state:1,gust:.12,ice:0,temperature:-6,snow:storm});
+  toSpot(...spot.slice(1));zoomFactor=1.05;districtCam83(districtStart83+area);
+  changeHour();report8();$('lens').querySelector('span').textContent=lensNames[lens];
+  announce(spot[0]+' · пробная поездка');return
+ }
  const wet=location.hash==='#slush',powder=location.hash==='#powder';
  if(wet||powder||location.hash==='#sunset'){
   demo81=true;$('new').textContent='Выйти из демо';$('saveHint').hidden=true;
@@ -241,7 +252,7 @@ function tileGround(){
   if(!visible(p.x,p.y,16))continue;
   g.drawImage(art.cross,p.x-9.04,p.y-9.04,18.08,18.08)
  }
- frozenStreets();drawProvince();districts6();ground7();base();
+ frozenStreets();drawProvince();districts6();ground7();ground83();base();
  for(const cell of localProps(R+34))for(let o of cell){
   if(!visible(o.x,o.y,30))continue;
   if(o.t===0)sprite(art.shadow,o.x+.6,o.y+.85,o.size*10,o.size*10,.69);
@@ -500,7 +511,7 @@ function backdrop(){
  g.globalCompositeOperation='source-over';
  stamp++;
  for(let i=u0;i<=u1;i++)for(let j=v0;j<=v1;j++){
-  const key=scale+'_'+i+','+j;
+  const key=(baking8?'3d':'flat')+scale+'_'+i+','+j;
   let t=cache.get(key);
   if(!t){t={c:paintTile(i,j,scale)};cache.set(key,t)}
   t.stamp=stamp;
@@ -547,7 +558,14 @@ function streetLayers(active){
   if(item.car){drawCar(item.car,item.car===pos);continue}
   if(item.stop){drawStops([item.stop]);passengers(item.stop);continue}
   const o=item.prop;
-  if(o.t===2||o.t===8){drawBlock(o,houseOpacity(o));neonShop7(o)
+  if(o.t===2||o.t===8){const alpha=houseOpacity(o);
+   if(o.retail)retailFlat83(o,alpha);
+   else{
+    drawBlock(o,alpha);
+    if(o.shops83&&alpha>.72){
+     for(const f of o.shops83)if(f.u*cs-f.v*ss>.05)signFlat83(f,f.id,f.span*1.6,f.base+.12,.18,3.54)
+    }else neonShop7(o)
+   }
   }else if(o.t===0){
    const dx=o.x-pos.x,dy=o.y-pos.y,front=dx*ss+dy*cs;
    const shade=front>0&&front<o.size*13&&abs(dx*cs-dy*ss)<o.size*2.7;
@@ -580,8 +598,8 @@ function scene(){
  weather7(active);iceLight71(active);lakeGround();street6(active);localLife(active);festival();
  for(let c of active)if(c.special!=='meet'||abs(c.x-612)>34&&c.y%3<1)beams(c,false);
  beams(pos,true);shadows71(active);barriers();
- drawSignals();drawWalkers();city8();exhaust(active);wheelDust(active);
- streetLayers(active);extra7();sparks5();air6();airport();for(const b of billboards)board(...b);scattering();
+ drawSignals();drawWalkers();city8();life83();exhaust(active);wheelDust(active);
+ streetLayers(active);chimney83();extra7();sparks5();air6();airport();for(const b of billboards)board(...b);scattering();
  base();
  for(let p of spray){
   let t=seconds-p.t;if(t<0||t>1.3)continue;let s=(t*2.7+.37)*p.s;
