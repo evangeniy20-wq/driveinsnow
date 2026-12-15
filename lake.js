@@ -19,7 +19,7 @@ let lakeBus,lakeLoading=false,lakeFilter,lakeRetry=0;
 function lakeMusic(){
  if(!audio||!songGain)return;
  const t=audio.currentTime,vol=paused?0:+$('musicLevel').value*.004;
- const mix=smooth01((92-hypot(pos.x-dj[0],pos.y-dj[1]))/70);
+ const mix=(isLive()?.14:1)*smooth01((92-hypot(pos.x-dj[0],pos.y-dj[1]))/70);
  if(mix&&vol&&!lakeBus&&!lakeLoading&&t>=lakeRetry){
   lakeLoading=true;
   fetch('a/lake.mp3').then(r=>r.arrayBuffer()).then(b=>audio.decodeAudioData(b)).then(buffer=>{

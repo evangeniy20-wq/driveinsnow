@@ -24,7 +24,7 @@ function radioLabel(){
  $('airTitle').textContent=trackName||name+(state==='В эфире'?'':' · '+state);
  $('airBadge').hidden=!isLive()||!on||!$('receiver').hidden;
  $('fm').classList.toggle('live',!!stream&&airState==='В эфире');
- $('fmList').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===station)))
+ $('fmList').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String((i+firstFM)%presetCount===station)))
 }
 function openRadio(){
  $('switches').hidden=true;
