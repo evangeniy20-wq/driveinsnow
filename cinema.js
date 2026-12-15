@@ -142,6 +142,7 @@ function createFilm(){
  }
 }
 function present(){
+ if(cpu8&&enabled8&&gpu8){film.hidden=true;return}
  if(!quality){film.hidden=true;return}
  if(broken){softFilm();return}
  try{

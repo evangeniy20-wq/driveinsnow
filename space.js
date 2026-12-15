@@ -6,13 +6,16 @@ const eye8={p:.6,l:.8,d:34,cx:0,cy:0},crowd8=[];
 function label8(){
  const btn=$('space');
  btn.querySelector('span').textContent=enabled8&&gpu8?'3D':'Классика';
- btn.title=gpu8?'Переключить вид мира':'WebGL недоступен. Классический режим';
+ btn.title=gpu8?(cpu8?'3D на процессоре · переключить вид':'Переключить вид мира'):'Классический режим';
  btn.disabled=!gpu8
 }
 function initSpace8(){
  try{enabled8=localStorage.getItem('sever.space')!=='flat'}catch{}
  if(typeof WebGLRenderingContext!=='undefined'){
-  try{gpu8=renderer8()}catch(e){console.warn('Север • 3D',e)}
+  try{gpu8=renderer8()}catch{}
+ }
+ if(!gpu8&&typeof HTMLCanvasElement!=='undefined'){
+  try{gpu8=raster8();cpu8=true}catch(e){console.warn('Север • совместимость',e)}
  }
  label8()
 }
@@ -38,9 +41,11 @@ function mapSurface8(active){
  const far=.565/(1-.565*u),near=.46/(1+.46*u);
  const extent=1/(1-.565*u),mid=(near-far)*sh/(2*sc*p);
  const width=sw*extent/sc,height=sh*(near+far)/(sc*p);
- const density=min(sc*(quality===2?.86:quality?.72:.58),2046/width,2046/(height*pitch));
+ const density=min(cpu8?800/width:Infinity,sc*(quality===2?.86:quality?.72:.58),2046/width,2046/(height*pitch));
  const W=Math.ceil(width*density),H=Math.ceil(height*density*pitch);
- if(!terrain8)terrain8=surface(W,H,()=>{});
+ if(!terrain8){
+  terrain8=document.createElement('canvas');terrain8.getContext('2d',{willReadFrequently:cpu8})
+ }
  if(terrain8.width!==W||terrain8.height!==H){terrain8.width=W;terrain8.height=H}
  const save=[g,sc,sw,sh,view.x,view.y,ox,oy,R,yaw];
  try{
