@@ -1,7 +1,7 @@
 'use strict';
 const models=[['Север S','Седан',210],['Стрела R','Купе',310],['Волна','Универсал',180],['Тайга','Внедорожник',260],['Буран','Пикап',245],['BMW M3 GTR','E46 · V8',450]];
 const palette=[['Лазурь','#4976c6'],['Рубин','#e54245'],['Фарфор','#ecf6ff'],['Графит','#333849'],['Мёд','#ffa441'],['Хвоя','#36b98f'],['Сирень','#b398f6']];
-const lensNames=['Кино','Плавная','Фикс.','Дрон','Погоня','Режиссёр'];
+const lensNames=['Кино','Плавная','Фикс.','Дрон','Погоня','Режиссёр','Горизонт'];
 const fleet=models.map((m,i)=>({camber:0,kit:0,voice:0,neon:0,power:1,drive:[1,1,0,2,2][i],suspension:i===1?2:1,clearance:i>2?2:1,wheels:0,spoiler:0,glass:0,esp:i!==1,paint:[0,1,2,5,4][i],plate:'С77'+(7-i)+'ЕВ77'}));
 Object.assign(fleet[5],{drive:1,paint:0,esp:false,clearance:0,spoiler:2,voice:1,plate:'М333ВМ77'});
 let model=0,engine=true,high=false,blink=0,preview=0,settled=0,shiftDip=0,lastGear=0,pitchMotion=0,rollMotion=0,rollRate=0,pitchRate=0;

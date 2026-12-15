@@ -16,7 +16,7 @@ film.addEventListener('webglcontextlost',event=>{event.preventDefault();fallback
 film.addEventListener('webglcontextrestored',()=>{broken=false;labelQuality()});
 $('quality').onclick=()=>{
  quality=(quality+1)%3;labelQuality();
- try{localStorage.setItem('sever.graphics',levels[quality])}catch{}
+ try{if(!demo81)localStorage.setItem('sever.graphics',levels[quality])}catch{}
  resize()
 };
 labelQuality();

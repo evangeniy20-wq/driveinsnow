@@ -207,10 +207,6 @@ function vista7(){
   skyKey7=key;
   skyline7=surface(sw,sh,(c,w,h)=>{
    const day=sky.sun,rand7=i=>abs(sin(i*47.727)*754.31)%1;
-   let bg=c.createLinearGradient(0,0,0,h*.67);bg.addColorStop(0,day>.6?'#547aa4':'#061126');bg.addColorStop(.7,day>.6?'#e1eaf2':'#54466a');bg.addColorStop(1,'#eaaa85');
-   c.fillStyle=bg;c.fillRect(0,0,w,h);
-   for(let i=0;i<230;i++){c.fillStyle='rgba(236,245,255,'+(.6*(1-day)*rand7(i))+')';c.fillRect(w*rand7(i+411),h*.4*rand7(i+600),1.4,1.4)}
-   c.fillStyle='#ffefcf';c.beginPath();c.arc(w*.76,h*.23,h*.046,0,TAU);c.fill();
    for(let j=0;j<4;j++){
     c.fillStyle=['#625775','#434869','#283750','#16243a'][j];
     for(let i=0;i<w;i+=2){const y=h*(.41+.043*j+.041*sin(i*.011+j*2)+.012*sin(i*.026+j*3)+.008*rand7(i));c.fillRect(i,y,2,h-y)}
@@ -230,8 +226,8 @@ function vista7(){
    c.fillRect(0,h*.85,w,6);c.fillStyle='#adbfd5';c.fillRect(0,h*.85,w,2)
   })
  }
- g.save();g.resetTransform();g.drawImage(skyline7,0,0);
- for(let i=0;i<75;i++)sprite(art.snowdot,(sw*2+i*31+seconds*12)%sw,(i*631+seconds*(16+i%20))%sh,4,4,.65);
+ g.save();g.resetTransform();paintSky81(true);g.drawImage(skyline7,0,0);shafts81(true);
+ for(let i=0;i<135*storm;i++)sprite(art.snowdot,(sw*2+i*31+seconds*12)%sw,(i*631+seconds*(16+i%20))%sh,4,4,.65);
  g.restore()
 }
 // A small herd crosses the road at different points on the pass.

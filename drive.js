@@ -12,7 +12,8 @@ function cycleMode(id,values,k){
  $(id).querySelector('span').textContent=values[next];return next
 }
 $('climate').onclick=()=>{climate=cycleMode('climate',climates,climate);report8();saveDrive()};
-$('lens').onclick=()=>{lens=cycleMode('lens',lensNames,lens);if(lens!==3)rotateCam(.754)};
+$('lens').onclick=()=>{lens=cycleMode('lens',lensNames,lens);if(lens===6){if(gpu8&&!enabled8)$('space').onclick();rotateCam(-pos.a);manualUntil=0}
+ else if(lens!==3)rotateCam(.754);resized=true;saveDrive()};
 $('radio').onclick=()=>{
  station=cycleMode('radio',stations.map(s=>s[0]),station);
  radioVersion++;loadingSong=false;
@@ -72,19 +73,21 @@ function setPause(show){if(show){document.body.classList.remove('bare6');panoram
  $('sheet').hidden=!show;$('menu').hidden=!show;$('citymap').hidden=true;
  $('hud').inert=show;
  if(show)$('notice').style.opacity=0;
- if(show)$('trip').textContent='Бак '+round(fuel7)+'% · Пройдено '+(distance<1000?floor(distance)+' м':(distance/1000).toFixed(2).replace('.',',')+' км')+(banked6?' · Дрифт '+banked6:'');
+ if(show)$('trip').textContent=demo81?'Пробная поездка · без сохранения':'Бак '+round(fuel7)+'% · Пройдено '+(distance<1000?floor(distance)+' м':(distance/1000).toFixed(2).replace('.',',')+' км')+(banked6?' · Дрифт '+banked6:'');
  syncMix();
 }
 function toSpot(x,y,a){
  exitRide();resetJourney();resetWinter();
  Object.assign(pos,{x,y,a,vx:0,vy:0,steer:0,rev:0,slip:0,speed:0});
- view.x=x;view.y=y;traces.length=0;spray.length=0;
+ view.x=x;view.y=y;if(lens===6)rotateCam(-a);traces.length=0;spray.length=0;
  resetLocalTraffic(x,y);
  drift=0;bump=0;revHold=0;braking=false;mapTime=0;setPause(false)
 }
 $('stop').onclick=()=>setPause(true);
 $('resume').onclick=()=>setPause(false);
-$('new').onclick=()=>{for(const l of [...lamps,...signals])delete l.fall;fuel7=100;dirt7=0;distance=0;seconds=lightTime=0;blink=0;engine=true;zoomFactor=1;rotateCam(.754);toSpot(...dests[0].slice(1))};
+$('new').onclick=()=>{
+ if(demo81){location.replace(location.href.split('#')[0]);return}
+ for(const l of [...lamps,...signals])delete l.fall;fuel7=100;dirt7=0;distance=0;seconds=lightTime=0;blink=0;engine=true;zoomFactor=1;rotateCam(.754);toSpot(...dests[0].slice(1))};
 $('rescue').onclick=()=>{
  if(max(abs(pos.x),abs(pos.y))>429&&!pavedForest()){
   const best=dests.slice(7).sort((a,b)=>hypot(a[1]-pos.x,a[2]-pos.y)-hypot(b[1]-pos.x,b[2]-pos.y))[0];
@@ -310,7 +313,7 @@ function autopilot(dt){
  pos.speed=rideSpeed;pos.slip=0;pos.rev=.1+.32*rideSpeed/12;
  distance+=rideSpeed*dt;
  const t=1-exp(-dt*(lens===2?10:3));
- const pan=lens===0?sin(routeD*.032)*2.65:0,lead=lens===2?0:.58;
+ const pan=lens===0?sin(routeD*.032)*2.65:0,lead=lens===2?0:lens===6?.19:.58;
  view.x+=(p.x+pos.vx*lead+pan*cos(pos.a)-view.x)*t;
  view.y+=(p.y+pos.vy*lead+pan*sin(pos.a)-bridgeView()*4-view.y)*t;
  const zoom=lens===0?.89+.126*cos(routeD*.037)-.21*bridgeView()-.074*Number(pavedForest()):.94;
@@ -394,7 +397,7 @@ function driveStep(dt){
  while(traces.length&&seconds-traces[0].t>11)traces.shift();
  while(spray.length&&seconds-spray[0].t>1.3)spray.shift();
  if(sight.id!==null&&spd>1.3)endLook();
- const look=lens===2?0:far?.55:lens===4?.38:.31,coef=1-exp(-dt*(sight.id===null&&lens!==2?5.6:14));
+ const look=lens===2?0:lens===6?.17:far?.55:lens===4?.38:.31,coef=1-exp(-dt*(sight.id===null&&lens!==2?5.6:14));
  const slidePan=lens===0?clamp(side,-5,5)*.24:0;
  view.x+=(p.x+p.vx*look+rx*slidePan+sight.x-view.x)*coef;
  view.y+=(p.y+p.vy*look+ry*slidePan+sight.y-view.y)*coef;

@@ -3,7 +3,7 @@
 // camera frustum, material atlas and simulation as the hardware path.
 let cpu8=false;
 function raster8(){
- const frame=document.createElement('canvas'),out=frame.getContext('2d',{alpha:false});
+ const frame=document.createElement('canvas'),out=frame.getContext('2d',{alpha:true});
  const atlas=atlas8(),tex=atlas.getContext('2d').getImageData(0,0,2048,2048).data;
  atlas.width=atlas.height=1;
  let depth,pixels;
@@ -20,12 +20,13 @@ function raster8(){
   const [width,height,mid]=terrain,A=terrain8.width,B=terrain8.height;
   const road=terrain8.getContext('2d').getImageData(0,0,A,B).data;
   const colors=new Uint32Array(road.buffer);
-  const day=sky.sun,night=sky.night;
+  const day=sky.sun,night=sky.night,low=horizon81();
   // A horizontal row on the road has constant depth. Solve its perspective
   // once and interpolate the two texture axes with small integer weights.
   for(let row=0;row<H;row++){
    const off=row*W,along=(row+.5-cy)/(S*p);
    const inv=1+along*l/d,w=1/inv;
+   if(low&&inv<1/5.08){depth.fill(0,off,off+W);continue}
    const v=clamp(((along*w-mid)/height+.5)*B-.5,0,B-1.001),base=(v|0)*A;
    const f=((v-(v|0))*256)|0,step=w*A/(S*width);
    let u=A*.5+(.5-cx)*step-.5;
@@ -42,6 +43,7 @@ function raster8(){
    }
   }
   const vertices=geometry8(active,...terrain);
+  const direct=solarPower81(),gold=sun81.glow;
   const sunLen=Math.sqrt(1+sky.dx*sky.dx+sky.dy*sky.dy);
   const lights=lamps.filter(b=>!b.fall&&abs(b.ox-view.x)<29&&abs(b.oy-view.y)<29);
   for(let i=72;i<vertices.length;i+=36){
@@ -63,9 +65,9 @@ function raster8(){
    if(Math.abs(area)<.001)continue;
    const du=(y2-y0)/area,dv=(y0-y1)/area,eu=(x0-x2)/area,ev=(x1-x0)/area;
    const mode=vertices[i+11],nx=vertices[i+3],ny=vertices[i+4],nz=vertices[i+5];
-   const sun=Math.max(0,(nz-nx*sky.dx-ny*sky.dy)/sunLen)*(.04+.36*day);
+   const sun=Math.max(0,(nz-nx*sky.dx-ny*sky.dy)/sunLen)*direct;
    const skyLum=.73+.27*Math.max(0,nz);
-   let lr=(.35+.37*day)*skyLum+sun,lg=(.44+.34*day)*skyLum+sun*.86,lb=(.59+.24*day)*skyLum+sun*.71;
+   let lr=(.35+.37*day)*skyLum+sun,lg=(.44+.34*day)*skyLum+sun*(.93-.28*gold),lb=(.59+.24*day)*skyLum+sun*(.84-.47*gold);
    const mx=vertices[i],my=vertices[i+1],mz=vertices[i+2];
    if(night>.01&&mode<3)for(let j=0;j<lights.length;j++){
     const b=lights[j],a=b.ox-mx,t=b.oy-my,h=b.size-mz;
@@ -107,6 +109,9 @@ function raster8(){
      bytes[k*4]=R;bytes[k*4+1]=G;bytes[k*4+2]=B;depth[k]=q
     }
    }
+  }
+  if(low)for(let k=0;k<depth.length;k++){
+   const q=depth[k];bytes[4*k+3]=q<=.19685?0:q>=.321?255:255*smooth01((5.08-1/q)/1.96)
   }
   out.putImageData(pixels,0,0);return frame
  }

@@ -4,7 +4,7 @@ const fronts8=[
  [0,0,0,0],[.17,.045,.045,0],[.57,.14,.21,.03],[1,.59,.97,.05],
  [0,0,.022,0],[.37,.19,.3,.86],[.023,.88,.04,.16],[.29,.21,.49,1]
 ];
-const air8={fog:.065,gust:.07,rain:0,temperature:-8,snow:.26,ice:0,depth:.18,state:1,wind:0};
+const air8={travel:0,fog:.065,gust:.07,rain:0,temperature:-8,snow:.26,ice:0,depth:.18,state:1,wind:0};
 function weather8(dt){
  const a=air8;
  // Keep the route reproducible for replays. Snow squalls build, clear and return.
@@ -19,6 +19,7 @@ function weather8(dt){
  const [s,f,w,r]=fronts8[k],u=1-exp(-dt*(climate?1.48:.19));
  storm+=(s-storm)*u;a.snow=storm;
  a.fog+=(f-a.fog)*u;a.gust+=(w-a.gust)*u;a.rain+=(r-a.rain)*u;
+ a.travel=(a.travel+dt*(1.24+2.85*a.gust+a.wind*.71))%16500;
  a.wind=a.gust*(.79+.2*sin(seconds*.93)+.13*sin(seconds*2.7))*cos(seconds*.041);
  a.ice+=((k===7?1:0)-a.ice)*dt*.12;
  a.depth=clamp(a.depth+dt*(storm*(1-a.rain)*.009-a.rain*.013-.0011),0,1)

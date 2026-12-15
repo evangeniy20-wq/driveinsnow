@@ -91,10 +91,24 @@ async function start(){
   })
  }
  restoreDrive();initSpace8();ready=true;
- addEventListener('hashchange',()=>{if(!studioMode)openLink7()});
+ addEventListener('hashchange',()=>{
+  // Start with a clean simulation when leaving the test drive, even on Back.
+  if(demo81){location.reload();return}
+  if(!studioMode){saveDrive();openLink7()}
+ });
  openLink7();info();$('load').hidden=true;requestAnimationFrame(frame)
 }
 function openLink7(){
+ if(location.hash==='#sunset'){
+  demo81=true;$('new').textContent='Выйти из демо';$('saveHint').hidden=true;
+  model=5;lens=6;enabled8=true;label8();hourMode=4;climate=1;
+  far=false;zoomFactor=1;view.z=1;manualUntil=0;engine=true;fuel7=100;
+  storm=.16;wet6=.33;Object.assign(air8,{travel:81,rain:0,fog:.048,gust:.12,ice:0,depth:.19,state:1,temperature:-5,snow:.16});
+  toSpot(142,82,-PI/2);changeHour();report8();$('lens').querySelector('span').textContent=lensNames[lens];
+  announce('Закат на мосту · пробная поездка');return
+ }
+
+
  if(location.hash==='#gtr'){
   setPause(true);$('menu').hidden=true;$('garage').hidden=false;preview=5;showroom()
  }
@@ -661,8 +675,8 @@ function frame(ms){
   cameraStep(dt);saveMoment()
  }else if(studioMode==='replay')replayStep(dt);
  if(!paused||resized||studioMode==='replay'){
-  sc=renderScale();if(!world8())scene();birds();if(!garage7(pos.x,pos.y))snowAir(paused&&studioMode!=='replay'?0:dt);veil8();atmosphere();
-  finishLight();shoreTalk();vista7();if(studioMode==='photo')photoGrade();
+  sc=renderScale();if(!world8())scene();fogBeams81();shafts81();birds();if(!garage7(pos.x,pos.y))snowAir(paused&&studioMode!=='replay'?0:dt);veil8();atmosphere();
+  shoreTalk();vista7();finishLight();if(studioMode==='photo')photoGrade();
   present();project8=false;resized=false;
   if(capture||writer)captureFrame();
   if(!paused&&(mapTime-=dt)<=0){info();updateSound();mapTime=.082}

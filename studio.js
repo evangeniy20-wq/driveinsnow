@@ -40,16 +40,17 @@ function atmosphere(){
  g.restore()
 }
 function saveDrive(){
- if(!ready||studioMode)return;
+ if(!ready||studioMode||demo81)return;
  lastSave=seconds;
  try{localStorage.setItem('sever.save4',JSON.stringify({x:pos.x,y:pos.y,a:pos.a,distance,seconds,model,fleet,fuel7,dirt7,fuelVersion:1,weather8:{...air8},wet6,
   engine,high,settled,controlMode,hourMode,far,climate,lens,yaw,railOffset,flightOffset,zoomFactor,station:station<4?station:0,
-  brightness:+$('brightness').value,music:+$('musicLevel').value,car:+$('carLevel').value}))}catch{}
+  rays:rayPower81,brightness:+$('brightness').value,music:+$('musicLevel').value,car:+$('carLevel').value}))}catch{}
 }
 function restoreDrive(){
  try{
   const p=JSON.parse(localStorage.getItem('sever.save4'));
   if(p&&Number.isFinite(p.a)&&abs(p.x)<851&&abs(p.y)<851&&p.fleet?.length>=5){
+   if(Number.isFinite(p.rays))rayPower81=clamp(p.rays,0,1);
    if(Number.isFinite(p.brightness))$('brightness').value=p.brightness;
    const num=(v,l,h)=>Number.isFinite(v)?clamp(v,l,h):l;
    pos.x=view.x=p.x;pos.y=view.y=p.y;pos.a=p.a;
@@ -63,19 +64,19 @@ function restoreDrive(){
    if(p.weather8){
     for(const k in air8)if(Number.isFinite(p.weather8[k])){
      const lo=k==='temperature'?-20:k==='wind'?-2:k==='state'?1:0;
-     const hi=k==='state'?7:k==='wind'?2:1;
+     const hi=k==='travel'?16500:k==='state'?7:k==='wind'?2:1;
      const v=clamp(p.weather8[k],lo,hi);air8[k]=k==='state'?round(v):v
     }
     wet6=num(p.wet6,0,1);storm=air8.snow
    }
-   climate=round(num(p.climate,0,7));lens=round(num(p.lens,0,5));far=!!p.far;engine=!!p.engine;high=!!p.high;
+   climate=round(num(p.climate,0,7));lens=round(num(p.lens,0,6));far=!!p.far;engine=!!p.engine;high=!!p.high;
    railOffset=Number.isFinite(p.railOffset)?p.railOffset:0;flightOffset=Number.isFinite(p.flightOffset)?p.flightOffset:0;
    rotateCam(num(p.yaw,-1e7,1e7));zoomFactor=num(p.zoomFactor,.65,1.8);settled=num(p.settled,0,1);
    $('musicLevel').value=num(p.music,0,100);$('carLevel').value=num(p.car,0,100);
    resetLocalTraffic(pos.x,pos.y)
   }
  }catch{}
- report8();
+ $('rays').value=round(rayPower81*100);report8();
  $('lens').querySelector('span').textContent=lensNames[lens];
  $('radio').querySelector('span').textContent=stations[station][0];
  swap('camera',far?'near':'zoom',far?'Приблизить камеру':'Отдалить камеру');
@@ -92,7 +93,7 @@ function manualCamera(){
  manualUntil=seconds+9;resized=true
 }
 function resetCamera(){
- zoomFactor=1;rotateCam(.754);manualCamera()
+ zoomFactor=1;rotateCam(lens===6?-pos.a:.754);manualCamera()
 }
 ground.addEventListener('wheel',e=>{
  if(paused&&studioMode!=='photo')return;
@@ -132,10 +133,18 @@ for(const event of ['pointerup','pointercancel','lostpointercapture'])ground.add
 },true);
 function cameraStep(dt){
  follow6(dt);director7(dt);
+ if(lens===6&&touches.size===0&&manualUntil<seconds&&abs(pos.speed)>1){
+  const delta=atan2(sin(-pos.a-yaw),cos(-pos.a-yaw));
+  rotateCam(yaw+delta*(1-exp(-dt*3.3)))
+ }
+ if(lens===6){
+  const x=view.x-pos.x,y=view.y-pos.y,f=min(1,2.1/max(.01,hypot(x,y)));
+  view.x=pos.x+x*f;view.y=pos.y+y*f
+ }
  if(lens===3&&touches.size===0&&manualUntil<seconds)rotateCam(yaw+dt*(cruise?.087:.047));
  if(seconds-lastSave>3.5)saveDrive()
 }
-function renderScale(){return res*clamp(view.z*zoomFactor*(lens===3?.67:1),.43,1.88)}
+function renderScale(){if(horizon81())return sh/12.3*clamp(zoomFactor*(far?.79:1),.78,1.42);return res*clamp(view.z*zoomFactor*(lens===3?.67:1),.43,1.88)}
 const clips=[];
 let following=null,replayClock=0,tone=0,capture=false,writer=null,recordCanvas=null,recordStream=null;
 function resetJourney(){

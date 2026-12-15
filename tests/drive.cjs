@@ -109,5 +109,19 @@ for(model=0;model<models.length;model++){
  assert(cursor8>360&&cursor8%36===0);
  assert(buffer8.subarray(0,cursor8).every(Number.isFinite));
 }
-console.log('OK: 3D car meshes, weather transitions, sleet, v6 save migration, M3 GTR, sprint, wash, fuel, vista, parking, lake meet, lamp and traffic light impacts, spawns, chain collision, side impact, player immunity, pursuit, drift, turbo');
+// The sun goes from east to west. Shadows and incident light follow it.
+climate=4;storm=0;air8.fog=air8.rain=0;
+sunPosition(6.6);assert(sky.dx<0 && sun81.beam>.6);
+const morning=hypot(sky.dx,sky.dy);
+sunPosition(13);assert(morning>hypot(sky.dx,sky.dy));assert(sun81.beam>.95);
+sunPosition(18.3);assert(sky.dx>0 && sun81.beam>.6);
+const beforeWind=air8.travel;weather8(.1);sunPosition(18.3);
+assert.notEqual(beforeWind,air8.travel);assert.equal(sun81.x,air8.travel);
+storm=1;air8.fog=.7;sunPosition(13);assert(sun81.beam<.02);
+storm=0;air8.fog=0;sunPosition(0);assert.equal(sun81.beam,0);assert.equal(sky.cast,0);
+model=5;lens=6;$('rays').value=38;$('rays').oninput();
+const stored=saved;demo81=true;model=3;rayPower81=0;lens=0;saveDrive();
+assert.equal(saved,stored);demo81=false;restoreDrive();
+assert.equal(rayPower81,.38);assert.equal(lens,6);assert.equal(model,5);
+console.log('OK: daylight, clouds, shadows, test-drive isolation, 3D car meshes, weather transitions, sleet, v6 save migration, M3 GTR, sprint, wash, fuel, vista, parking, lake meet, lamp and traffic light impacts, spawns, chain collision, side impact, player immunity, pursuit, drift, turbo');
 `,game,{timeout:15000})

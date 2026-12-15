@@ -119,7 +119,7 @@ function tree8(o){
  const {x,y,size:s,kind:k}=o;
  if(!screen8(x,y,s*11))return;
  const f=ss*(x-pos.x)+cs*(y-pos.y),side=abs(cs*(x-pos.x)-ss*(y-pos.y));
- const cut=f>0&&f<s*15&&side<s*2.9;
+ const cut=f>0&&f<s*(horizon81()?27:15)&&side<s*2.9;
  const h=s*(cut?1.6:10.58),w=s*(cut?1.1:3.58);
  const pair=(a,z,move)=>[x+cs*a+move,y-ss*a,z];
  const sway=air8.wind*.41*sin(seconds*2+x)+.055*cos(seconds*1.7+y);
@@ -163,7 +163,7 @@ function car8(c){
  const lights=hero||!c.park,blinkOn=sin(seconds*8.6)>.02,brake=hero?braking:c.braking;
  let L=van?4.37:i===4?2.54:i===1?2.12:2.33;
  const H=van?3.04:i===3?1.92:i===4?1.75:i===1?1.28:1.47;
- if(!hero&&!van&&(scale8(c.x,c.y)<8||!quality&&hypot(c.x-pos.x,c.y-pos.y)>19)){
+ if(!hero&&!van&&(scale8(c.x,c.y)<(horizon81()?13:8)||!quality&&hypot(c.x-pos.x,c.y-pos.y)>19)){
   cub(0,0,.12,1.92,L*2,.78,paint,1);cub(0,.29,.88,1.64,2.4,H-.88,black,2);
   cub(0,.29,H,1.58,1.83,.08,paint,1);
   for(const s of [-1,1]){cub(s*.68,L,.62,.4,.06,.15,'#ed3e2d',3);cub(s*.68,-L,.62,.4,.06,.15,'#fff5cf',3)}

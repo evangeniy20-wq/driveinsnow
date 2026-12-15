@@ -7,7 +7,7 @@ function hotLabel6(){
  $('hot').textContent='Погони · '+(hot6?'вкл':'выкл');$('hot').setAttribute('aria-pressed',String(hot6))
 }
 hotLabel6();
-$('hot').onclick=()=>{hot6=!hot6;hotLabel6();calm6();try{localStorage.setItem('sever.chase',hot6?'yes':'no')}catch{}};
+$('hot').onclick=()=>{hot6=!hot6;hotLabel6();calm6();try{if(!demo81)localStorage.setItem('sever.chase',hot6?'yes':'no')}catch{}};
 $('special6').onclick=()=>{
  if($('special6').textContent==='В центр')return spotPage(false);
  suburbs=false;$('mapPage').textContent='За город →';$('special6').textContent='В центр';
@@ -38,7 +38,7 @@ function roadSlip6(){
 function bank6(){
  if(combo6>15){
   const value=round(combo6);
-  if(value>best6){best6=value;try{localStorage.setItem('sever.best',String(best6))}catch{}}
+  if(value>best6){best6=value;try{if(!demo81)localStorage.setItem('sever.best',String(best6))}catch{}}
   banked6+=value;announce('Дрифт  +'+value+'   ·   Рекорд '+best6)
  }
  combo6=chain6=driftTime6=0

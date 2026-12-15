@@ -8,13 +8,12 @@ function sunPosition(h){
  const day=smooth01((h-6.1)/2.75)*smooth01((19.6-h)/3.2);
  const dusk=exp(-(((h-18.05)/1.32)**2)),dawn=exp(-(((h-7)/1.22)**2));
  sky.twilight=dusk+dawn;sky.sun=day;sky.night=1-smooth01((day-.06)/.64);
- const a=(h-12.6)*.222,cloud=storm*storm;
- sky.dx=sin(a)*(.92+sky.twilight*1.11);
- sky.dy=-cos(a)*(.56+sky.twilight*.97);
- sky.cast=(1-.79*cloud)*min(.32,day*.225+sky.twilight*.165);
+ updateSun81(h);
  let ground=channels([65,80,111],[231,237,239],day);
  ground=channels(ground,[201,148,126],dusk*.59);
  ground=channels(ground,[166,154,180],dawn*.56);
+ ground=channels(ground,[181,191,209],sun81.cover*day*.63);
+ if(sun81.glow>.02)ground=channels(ground,h<12?[190,163,165]:[225,157,120],sun81.beam*sun81.glow*.49);
  sky.ground=rgb(ground);
  sky.lights=(.055+.50*sky.night)*(1-.19*storm);
  sky.windows=clamp(.05+.95*sky.night+.26*sky.twilight,0,1);
@@ -24,6 +23,7 @@ $('brightness').oninput=()=>{sky.brightness=+$('brightness').value/100;resized=t
 function lightGround(){
  g.resetTransform();g.globalCompositeOperation='multiply';
  box(0,0,sw,sh,sky.ground);g.globalCompositeOperation='source-over';
+ cloudShade81();
  if(sky.cast>.007){
   base();g.fillStyle='rgba(25,49,82,'+sky.cast+')';
   g.beginPath();
@@ -46,6 +46,7 @@ function lightGround(){
   for(const cell of localProps(R+25))for(let o of cell)if(o.t===0||o.t===1)shade(o);
   localTrees(view.x,view.y,R+23,shade)
  }
+ sunTrail81();
  if(sky.night>.005)lighting()
 }
 function finishLight(){

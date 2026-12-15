@@ -59,7 +59,7 @@ function sprint(dt){
  }
  if(pos.x>=-180){
   let best=Infinity;
-  try{best=+localStorage.getItem('sever.sprint')||Infinity;if(r.t<best)localStorage.setItem('sever.sprint',r.t)}catch{}
+  try{best=+localStorage.getItem('sever.sprint')||Infinity;if(r.t<best)if(!demo81)localStorage.setItem('sever.sprint',r.t)}catch{}
   endSprint((!r.finish||r.t<=r.finish?'Победа':'Второе место')+' · '+r.t.toFixed(2)+' с'+(r.t<best?' · Рекорд':''))
  }
 }
@@ -146,7 +146,7 @@ function winterStep(dt){
  if(!race7&&seconds-last7>8&&runners5.some(c=>c.special==='racer'&&!c.wreck&&near7(c.x,c.y,13))){
   last7=seconds;announce('Гонщик предлагает заезд')
  }
- if(fuel7<=0&&held.go&&seconds-last7>8){last7=seconds;announce('Резерв · карта → Зима 8.0 → АЗС')}
+ if(fuel7<=0&&held.go&&seconds-last7>8){last7=seconds;announce('Резерв · карта → Зима 8.1 → АЗС')}
  if(panorama&&(abs(pos.speed)>1||held.go||held.back||held.slide||cruise))panorama=false;
  const v=hypot(pos.vx,pos.vy);
  if(task7){
