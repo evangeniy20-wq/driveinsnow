@@ -9,12 +9,13 @@ function hud5(){
 const wrecks=new Map();
 function restoreVehicle(c,initial){
  Object.assign(c,initial,{wreck:false,nextDent:0,damage:0,dent:0,spin:0,vx:0,vy:0});
+ if(patrol6.includes(c)||c===medic6||c===tow7||c===rival7)c.active=false;
  wrecks.delete(c)
 }
 function clearWrecks(){for(const [c,initial] of wrecks)restoreVehicle(c,initial)}
 function stepWrecks(dt){
  for(const [c,initial] of wrecks){
-  if(hypot(c.x-pos.x,c.y-pos.y)>155&&hypot(initial.x-pos.x,initial.y-pos.y)>155){
+  if((seconds-initial.crashedAt90>18&&hypot(c.x-pos.x,c.y-pos.y)>81&&hypot(initial.x-pos.x,initial.y-pos.y)>81)||(hypot(c.x-pos.x,c.y-pos.y)>155&&hypot(initial.x-pos.x,initial.y-pos.y)>155)||(patrol6.includes(c)&&hypot(c.x-pos.x,c.y-pos.y)>95)){
    restoreVehicle(c,initial);continue
   }
   if(!c.v&&!c.spin)continue;
@@ -26,13 +27,13 @@ function stepWrecks(dt){
 }
 function crash5(p,c,nx,ny,v,impulse,lever,inertia,contactIndex){
  if(!c.wreck){
-  wrecks.set(c,{...c});c.wreck=true;c.braking=true;c.blink=2;
+  wrecks.set(c,{...c,crashedAt90:seconds});c.wreck=true;c.braking=true;c.blink=2;lostCar90(c);
   c.vx=sin(c.a)*(c.v||0);c.vy=-cos(c.a)*(c.v||0);c.spin=0
  }
  c.vx-=nx*impulse;c.vy-=ny*impulse;
  c.spin=clamp(c.spin-lever*impulse*inertia,-5.7,5.7);
  c.v=hypot(c.vx,c.vy);
- p.spin=clamp(p.spin+contactIndex*(sin(p.a)*ny+cos(p.a)*nx)*impulse*.065,-1.7,1.7);
+ p.spin=clamp((p.spin||0)+contactIndex*(sin(p.a)*ny+cos(p.a)*nx)*impulse*.065,-1.7,1.7);
  if(v<2.6||seconds<(c.nextDent||0))return;
  c.nextDent=seconds+.16;
  const loss=min(1,((v-2.6)/21)**1.22)*(c.bus?.57:1);
@@ -154,13 +155,7 @@ function riverLife(){
    const k=(j+seconds*1.72%1)*.34,s=boat5?2.45:.61;
    line(n*s*(.37+k*.61),-s*k*2,n*s*(.57+k*.61),-s*(k*2+.4),.093,'#94bcd353')
   }
-  if(boat5){
-   g.beginPath();for(let p of [[-1.09,-2.36],[1.09,-2.36],[1.1,.89],[.72,2.1],[0,2.9],[-.72,2.1],[-1.1,.89]])g.lineTo(...p);
-   g.fillStyle='#74879b';g.fill();box(-.91,-2.19,1.82,3.54,'#2c4157');
-   prism(x,y,1.49,1.98,.85,'#1c344b','#b2b9c3',.15);box(-.69,-.8,1.38,.29,'#ad5339');
-   disc(.56,.74,.1,'#b3edcc');disc(-.56,.74,.1,'#ff8366');
-   g.globalCompositeOperation='lighter';sprite(art.warm,0,.81,4,4,.63);g.globalCompositeOperation='source-over'
-  }else{
+  if(!boat5){
    const a=seconds*.21+i;
    for(let j=0;j<5;j++){
     local(x,y,a,.11*j+.055*sin(i+seconds*2));

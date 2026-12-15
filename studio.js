@@ -42,7 +42,7 @@ function atmosphere(){
 function saveDrive(){
  if(!ready||studioMode||demo81)return;
  lastSave=seconds;
- try{localStorage.setItem('sever.save4',JSON.stringify({x:pos.x,y:pos.y,a:pos.a,distance,seconds,model,fleet,fuel7,dirt7,fuelVersion:1,weather8:{...air8},wet6,
+ try{localStorage.setItem('sever.save4',JSON.stringify({x:pos.x,y:pos.y,a:pos.a,distance,seconds,model,fleet,fuel7,dirt7,cover90,fuelVersion:1,weather8:{...air8},wet6,
   engine,high,settled,controlMode,hourMode,far,climate,lens,yaw,railOffset,flightOffset,zoomFactor,station:station<4?station:0,
   rays:rayPower81,brightness:+$('brightness').value,music:+$('musicLevel').value,car:+$('carLevel').value}))}catch{}
 }
@@ -50,6 +50,7 @@ function restoreDrive(){
  try{
   const p=JSON.parse(localStorage.getItem('sever.save4'));
   if(p&&Number.isFinite(p.a)&&abs(p.x)<851&&abs(p.y)<851&&p.fleet?.length>=5){
+   if(Number.isFinite(p.cover90))cover90=clamp(p.cover90,0,1);
    if(Number.isFinite(p.rays))rayPower81=clamp(p.rays,0,1);
    if(Number.isFinite(p.brightness))$('brightness').value=p.brightness;
    const num=(v,l,h)=>Number.isFinite(v)?clamp(v,l,h):l;

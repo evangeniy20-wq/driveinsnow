@@ -212,14 +212,14 @@ function drawSignals(){
   }
  }
 }
-function pedestrian(x,y,h,kind,j,f){
+function pedestrian(x,y,h,kind,j,f,bag90=0){
  const dx=x-pos.x,dy=y-pos.y,d=hypot(dx,dy);
  if(d<5&&d>.01&&hypot(pos.vx,pos.vy)>2){
   const skip=smooth01((5-d)/3)*1.62;
   x+=dx/d*skip;y+=dy/d*skip;f=floor(16*seconds)%12
  }
  if(!visible(x,y,4))return;
- if(baking8){crowd8.push({x,y,h,kind,j,f});return}
+ if(baking8){crowd8.push({x,y,h,kind,j,f,bag90});return}
  local(x,y);sprite(art.shadow,.14,.12,1.2,1.5,.66);
  flat(x,y);g.globalAlpha=.87;g.drawImage(art.crowd,f*96,(kind*4+j)*96,96,96,-1.15*h,-1.91*h,2.3*h,2.3*h);g.globalAlpha=1
 }
@@ -228,7 +228,7 @@ function drawWalkers(){
   if(!near(w.x,w.y,33))continue;
   let t=(seconds*w.pace+w.offset)%108,u=t<54?t-27:81-t;
   const v=w.side*(w.x===0&&w.y===42&&w.side<0?7.53:w.lane+.15);
-  pedestrian(w.x+(w.hor?u:v),w.y+(w.hor?v:u),w.h,w.kind,w.hor?(t<54?1:3):(t<54?2:0),floor(9*t)%12)
+  pedestrian(w.x+(w.hor?u:v),w.y+(w.hor?v:u),w.h,w.kind,w.hor?(t<54?1:3):(t<54?2:0),floor(9*t)%12,w.kind===0&&w.side>0?1:w.kind===2?2:0)
  }
 }
 function passengers(b){

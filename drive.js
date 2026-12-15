@@ -114,7 +114,7 @@ function initSound(){
  motor=[1,2.02,3.015,4.03,5.04].map((scale,i)=>{
   let w=audio.createOscillator(),v=audio.createGain();
   w.type=i===0?'triangle':'sine';w.frequency.value=43*scale;
-  v.gain.value=[.87,.33,.15,.13,.06][i];w.connect(v);v.connect(rpm);w.start();return{w,scale}
+  v.gain.value=[.87,.33,.15,.13,.06][i];w.connect(v);v.connect(rpm);w.start();return{w,scale,v,i}
  });
  let samples=audio.sampleRate*3,buffer=audio.createBuffer(1,samples,audio.sampleRate),data=buffer.getChannelData(0);
  for(let i=0;i<samples;i++)data[i]=rand(-1,1);
@@ -179,7 +179,11 @@ function updateSound(){
  if(!sound||!audio)return;
  const t=audio.currentTime;
  ambientTick(t);mix7(t);
- for(const {w,scale} of motor)w.frequency.setTargetAtTime((([37,43,33,28,31,53][model]+pos.rev*[99,125,94,78,82,149][model])*(1-shiftDip*.31))*[1,.74,1.24][fleet[model].voice]*scale,t,.075);
+ for(const {w,scale,v,i} of motor){
+  const bass=[3,4,8,11].includes(model),high=[1,5,6,9].includes(model);
+  v.gain.setTargetAtTime((bass?[.94,.5,.21,.066,.023]:high?[.72,.38,.28,.18,.1]:[.86,.31,.16,.11,.053])[i],t,.11);
+  w.frequency.setTargetAtTime((([37,43,33,28,31,53,49,33,24,66,29,25][model]+pos.rev*[99,125,94,78,82,149,130,114,71,172,87,104][model])*(1-shiftDip*.31))*[1,.74,1.24][fleet[model].voice]*scale,t,.075)
+ }
  skidSound.gain.setTargetAtTime(drift*min(.58,pos.slip*.092),t,.06);
  rpm.gain.setTargetAtTime(engine?(held.go||drift>.4?.43:.19)*(1-shiftDip*.6):0,t,.075);
  wind.gain.setTargetAtTime(.017+abs(pos.speed)*.009+min(pos.slip*.1,.39),t,.08)
@@ -334,7 +338,7 @@ function driveStep(dt){
  const handbrake=held.go&&held.back;
  const driveSlide=engine&&held.slide&&!held.back&&fwd>=-.1;
  const loose=snow82.depth=resistance82(p);
- const resistance=loose*(.49+.097*spd)*[.98,1.07,1,.71,.76,1.06][model];
+ const resistance=loose*(.49+.097*spd)*[.98,1.07,1,.71,.76,1.06,1.02,.92,.61,1.16,.94,1.1][model];
  const slick=clamp(roadSlip6()+loose*.33+iceAt(p.x,p.y)*.36*freeze+storm*.45+air8.ice*.48+air8.depth*.085+(pavedForest()?.31:bridgeView()*.36),0,1);
  const request=driveSlide?clamp((spd-3)/3,0,1):0;
  drift+=(request-drift)*(1-exp(-dt*(driveSlide?9:5.7-slick*1.9)));
@@ -372,7 +376,7 @@ function driveStep(dt){
  }else{
   fwd+=power*dt;
   fwd=Math.sign(fwd)*max(0,abs(fwd)-dt*(resistance+.54+.0026*fwd*fwd+.023*abs(fwd)));
-  let yawRate=[1,1.09,.97,.88,.86,1.12][model]*p.steer*clamp(fwd*.226,-1.62,1.75)/(1+.038*max(0,spd-5))*(handbrake?1.7:1);
+  let yawRate=[1,1.09,.97,.88,.86,1.12,1.18,.98,.84,1.15,.88,1.02][model]*p.steer*clamp(fwd*.226,-1.62,1.75)/(1+.038*max(0,spd-5))*(handbrake?1.7:1);
   p.a+=yawRate*dt;
   let grip=handbrake?1.45:(braking?5.5:8.7)-min(3.2,spd*.16);
   side*=exp(-dt*grip*(1-.65*slick)*[1.11,.94,1.17][setup.drive]*(setup.esp?1.18:.75));

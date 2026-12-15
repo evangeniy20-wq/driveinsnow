@@ -124,6 +124,11 @@ function tree8(o){
  if(!screen8(x,y,s*11))return;
  const f=ss*(x-pos.x)+cs*(y-pos.y),side=abs(cs*(x-pos.x)-ss*(y-pos.y));
  const cut=f>0&&f<s*(horizon81()?27:15)&&side<s*2.9;
+ const dist=hypot(x-view.x,y-view.y),festive=k===3&&(x===42||x===197||x===-126||x===294);
+ if(cut){box8(x,y,0,.32*s,.32*s,1.19*s,'#443933');return}
+ if(festive||dist<(!quality?15:quality===2?47:cpu8?20:35)){
+  pine90(x,y,s,k,festive||quality&&dist<(cpu8?10:quality===2?24:17),festive);return
+ }
  const h=s*(cut?1.6:10.58),w=s*(cut?1.1:3.58);
  const pair=(a,z,move)=>[x+cs*a+move,y-ss*a,z];
  const sway=air8.wind*.41*sin(seconds*2+x)+.055*cos(seconds*1.7+y);
@@ -147,7 +152,7 @@ function wheel8(point,x,y,z,r,turn,tint,detail,spin){
  }
 }
 function car8(c){
- const hero=c===pos,i=hero?model:c.special==='racer'?1:c.special||c.bus?0:[0,1,2,0,3,0][abs(c.id??round(c.x*2+c.y))%6]??0,f=hero?fleet[i]:null,angle=c.a;
+ const hero=c===pos,i=hero?model:c.type90??0,f=hero?fleet[i]:null,angle=c.a;
  const ca=cos(angle),sa=sin(angle),damage=c.damage||0,van=c.bus||c.freight;
  const height=hero?(f.clearance-1)*.063+susp6.z:0;
  const point=(x,y,z)=>{
@@ -163,11 +168,13 @@ function car8(c){
  const panel=(a,b,d,e,col,m=1)=>face8(point(...a),point(...b),point(...d),point(...e),col,m);
  const special=c.special,police=special==='patrol',taxi=special==='taxi',rescue=special==='medic';
  const silver='#cbd7e9',black='#141b29',gtr=i===5;
- const paint=hero?(gtr&&!f.paint?silver:palette[f.paint][1]):police||rescue?'#dadfe2':taxi?'#faa821':['#38568b','#d5dce2','#c6a066','#992f2f','#596174'][c.color%5]||silver;
+ const paint=hero?(gtr&&!f.paint?silver:palette[f.paint][1]):police||rescue?'#dadfe2':taxi?'#faa821':c.hue90||['#38568b','#d5dce2','#c6a066','#992f2f','#596174'][c.color%5]||silver;
  const lights=hero||!c.park,blinkOn=sin(seconds*8.6)>.02,brake=hero?braking:c.braking;
- if(hero||quality&&!van&&!special&&!damage&&hypot(c.x-pos.x,c.y-pos.y)<(quality===2?12:cpu8?6:9)){
+ const civilian=!van&&(!special||['racer','meet','road'].includes(special));
+ if(hero||quality&&civilian&&hypot(c.x-pos.x,c.y-pos.y)<(quality===2?15:cpu8?6:9)){
   coach82(point,i,paint,f||trafficTrim82,lights,brake,blinkOn,c);return
  }
+ if(civilian){commuter90(c,i,point,paint,lights,brake,blinkOn);return}
  let L=van?4.37:i===4?2.54:i===1?2.12:2.33;
  const H=van?3.04:i===3?1.92:i===4?1.75:i===1?1.28:1.47;
  if(!van&&(scale8(c.x,c.y)<(horizon81()?13:8)||!quality&&hypot(c.x-pos.x,c.y-pos.y)>19)){
@@ -180,6 +187,7 @@ function car8(c){
   cub(0,0,.42,2.48,L*2,H-.53,c.bus?'#45607b':'#999c9e');
   cub(0,0,H-.12,2.53,L*2,.14,'#c8d4e2');
   cub(0,-L,1.16,2.3,.04,1.5,black,2);
+  if(c.bus&&!c.freight)transit90(c,point);
   for(let s of [-1,1])for(let n=0;n<9;n++){
    if(c.bus)cub(1.249*s,-3.78+n*.94,1.19,.027,.88,1.36,n%3?'#ac9b74':'#5d6e72',n%3?3:2);
    else cub(1.245*s,-2+n*.76,.6,.03,.046,2.2,'#53627a')
@@ -287,6 +295,13 @@ function pedestrian8(o){
   const foot=s*stride;
   segment(.106*s,foot,.085,.097*s,0,.79,.078,1.04,.106,'#29394c');
   part(.106*s,foot-.045,.01,.149,.245,.114,'#1b2029');
+  if(o.gesture90&&(s>0||o.gesture90.dance)){
+   const a=o.gesture90,z=.857+a.arm*.813,r=-.47+.217*a.arm;
+   segment(.292*s,r,z,.218*s,0,1.347+bob,.068,1,.109,coat);
+   part(.29*s,r,z-.044,.127,.133,.122,'#d3a981');
+   if(a.sip){part(.29,r,z,.138,.14,.196,'#c34438');part(.29,r,z+.188,.147,.147,.025,'#ede6d7')}
+   continue
+  }
   if(o.throw83&&s>0){
    const {lift,reach}=o.throw83;
    const z=.88+lift*.88+bob;
@@ -304,6 +319,26 @@ function pedestrian8(o){
  segment(0,-.033,1.457+bob,0,-.035,1.681+bob,.138,1.12,.168,'#f4af8c');
  segment(0,0,1.62+bob,0,0,1.741+bob,.185,1.13,.164,kind%2?coat:'#e6dfcc');
  segment(0,0,1.741+bob,0,0,1.82+bob,.164,1.1,.087,kind%2?coat:'#e6dfcc');
+ if(o.bag90){
+  const tint=o.bag90===1?'#e4b761':'#e18462';
+  if(o.bag90===1){
+   part(0,.299,.766,.502,.396,.683,tint);
+   part(0,.502,1.21,.48,.022,.053,'#fbebbc');
+   part(0,.5,.882,.468,.025,.13,'#414858')
+  }else{
+   const hand=-stride;
+   part(.319,hand,.32,.21,.38,.273,tint);
+   for(const s of [-1,1])part(.322,hand+s*.081,.582,.033,.031,.174,'#e5d0ba')
+  }
+ }
+ if(quality&&scale8(x,y)>15){
+  const color=['#f0dfc0','#f19d74','#284d6b','#c83d54','#e7ba6e'][kind%5];
+  segment(0,0,1.35+bob,0,0,1.437+bob,.218,1,.207,color);
+  part(.136,-.225,1.068+bob,.093,.037,.339,color);
+  part(0,-.189,1.493+bob,.08,.058,.063,'#ca977b');
+  for(const s of [-1,1])part(.065*s,-.179,1.568+bob,.031,.031,.026,'#432f2d');
+  if(kind%2)part(0,0,1.795+bob,.105,.102,.111,color)
+ }
  if(air8.rain>.46&&kind%2){
   for(let n=0;n<10;n++){
    const a=n*TAU/10,b=a+TAU/10;
@@ -331,7 +366,7 @@ function geometry8(active,width,height,mid){
  cursor8=0;halo8.length=0;
  const corner=(s,t)=>[view.x+cs*s*width*.5+ss*(mid+height*t*.5),view.y-ss*s*width*.5+cs*(mid+height*t*.5),0];
  face8(corner(-1,-1),corner(1,-1),corner(1,1),corner(-1,1),gray8,-1,0,0,1,1);
- landscape83();
+ landscape83();scenes90();outside90();
  for(const cell of localProps(R+40))for(const o of cell){
   if(o.t===2)house8(o);
   else if(o.t===0)tree8(o);

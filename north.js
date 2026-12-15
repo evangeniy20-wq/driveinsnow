@@ -45,7 +45,7 @@ function bank6(){
 }
 function hud6(){
  const text6=[];
- if(heat6>.01)text6.push('★'.repeat(Math.ceil(heat6))+'☆'.repeat(5-Math.ceil(heat6))+'   '+(arrest6>.2?'Перехват':quiet6>3?'Уход от погони':'Розыск'));
+ if(heat6>.01)text6.push('★'.repeat(Math.ceil(heat6))+'☆'.repeat(5-Math.ceil(heat6))+'   '+(chase90.lost?'Отрыв · '+max(0,32-floor(hypot(pos.x-chase90.lastX,pos.y-chase90.lastY)))+' м':arrest6>.2?'Перехват':quiet6>3?'Уход от погони':'Розыск'));
  if(combo6>2)text6.push('ДРИФТ   '+round(combo6)+'   ×'+(1+floor(chain6/2)));
  const el=$('score6');el.hidden=!text6.length;el.textContent=text6.join('\n')
 }
@@ -55,7 +55,7 @@ function unit6(type){
 for(let i=0;i<3;i++)patrol6.push(unit6('patrol'));
 const medic6=unit6('medic');
 function calm6(){
- heat6=arrest6=quiet6=0;
+ heat6=arrest6=quiet6=0;resetImpacts90();
  for(const c of patrol6)if(!c.wreck)c.active=false
 }
 function reset6(){
@@ -71,6 +71,7 @@ function location6(d){
 }
 function chase6(dt,speed,sliding){
  if(!hot6||cruise){if(heat6)calm6();route6.length=distance6=0;return}
+ if(escape90(dt)||chase90.lost)return;
  const lastPoint=route6.at(-1),delta=lastPoint?hypot(pos.x-lastPoint.x,pos.y-lastPoint.y):0;
  if(!lastPoint||delta>.85){distance6+=delta;route6.push({x:pos.x,y:pos.y,d:distance6})}
  while(route6.length>2&&route6[1].d<distance6-290)route6.shift();
@@ -83,7 +84,7 @@ function chase6(dt,speed,sliding){
  for(let i=0;i<patrol6.length;i++){
   const c=patrol6[i];if(c.wreck)continue;
   if(!c.active){
-   if(heat6<i*1.65||distance6<29+i*18||route6.length<2)continue;
+   if(chase90.lock>0||heat6<i*1.65||distance6<29+i*18||route6.length<2)continue;
    c.d6=distance6-28-i*18;c.active=true;c.v=16
   }
   const gap=max(0,distance6-c.d6-5.8-i*6.6);
@@ -92,7 +93,7 @@ function chase6(dt,speed,sliding){
   const a=location6(c.d6),b=location6(c.d6+3);
   c.x=a.x;c.y=a.y;c.a=atan2(b.x-a.x,a.y-b.y);c.braking=gap<4;
   close=min(close,hypot(pos.x-c.x,pos.y-c.y));
-  if(distance6-c.d6>180){c.active=false;heat6=max(0,heat6-1.6)}
+  if(distance6-c.d6>180){c.active=false;heat6=max(0,heat6-1.6);chase90.lock=max(4,chase90.lock)}
  }
  if(quiet6>5||track||close>95&&quiet6>1.5)heat6=max(0,heat6-dt*(track||close>50?1.4:.55));
  arrest6=close<8.5&&speed<1.6?arrest6+dt:0;
@@ -124,20 +125,7 @@ function debris6(dt){
   p.a+=dt*(p.vx+p.vy);
   if(p.z<=0){p.z=0;p.vz*=-.34;p.vx*=.83;p.vy*=.83}
  }
- for(const [w] of wrecks){
-  if(w.v<3.2)continue;
-  for(const c of [parked,cars,service])for(const q of c){
-   if(q===w||q.wreck||q.active===false||q.hidden||abs(q.x-w.x)>5||abs(q.y-w.y)>5)continue;
-   const dx=w.x-q.x,dy=w.y-q.y,d=hypot(dx,dy);
-   if(d<.05)continue;
-   const nx=dx/d,ny=dy/d;
-   if(d>2.05+1.3*(abs(nx*sin(q.a)-ny*cos(q.a))+abs(nx*sin(w.a)-ny*cos(w.a))))continue;
-   const v=-(nx*w.vx+ny*w.vy);
-   if(v<3.1)continue;
-   crash5(w,q,nx,ny,v,v*.6,sin(q.a)*ny+cos(q.a)*nx,.43,0);
-   w.vx+=nx*v*.6;w.vy+=ny*v*.6;w.v=hypot(w.vx,w.vy)
-  }
- }
+ contacts90(dt)
 }
 function northStep(dt){
  const speed=hypot(pos.vx,pos.vy),sliding=drift>.27&&pos.slip>1.5&&speed>4;

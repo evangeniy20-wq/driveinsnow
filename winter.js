@@ -124,18 +124,8 @@ function incidents7(dt){
   return
  }
  if((scan7-=dt)>0)return;scan7=.12;
- const nearby=cars.filter(c=>!c.hidden&&!c.bus&&near7(c.x,c.y,58));
- for(let i=0;i<nearby.length;i++){
-  const a=nearby[i];if(a.wreck){dispatch7(a);return}
-  for(let j=i+1;j<nearby.length;j++){
-   const b=nearby[j],x=a.x-b.x,y=a.y-b.y;
-   if(b.wreck||abs(x)>3||abs(y)>3)continue;
-   const d=hypot(x,y);if(d<.1||d>2.65)continue;
-   const nx=x/d,ny=y/d,v=(b.v*sin(b.a)-a.v*sin(a.a))*nx+(a.v*cos(a.a)-b.v*cos(b.a))*ny;
-   if(v<5)continue;
-   crash5(a,b,nx,ny,v,v*.56,.31,.43,0);
-   crash5(b,a,-nx,-ny,v,v*.56,-.31,.43,0);dispatch7(a);return
-  }
+ for(const [c] of wrecks){
+  if(c.axis!=null&&!c.hidden&&!c.bus&&near7(c.x,c.y,58)&&c.v<1.6){dispatch7(c);return}
  }
 }
 function key7(c){return c.axis?'x':'y'}
@@ -150,7 +140,7 @@ function winterStep(dt){
  if(!race7&&seconds-last7>8&&runners5.some(c=>c.special==='racer'&&!c.wreck&&near7(c.x,c.y,13))){
   last7=seconds;announce('Гонщик предлагает заезд')
  }
- if(fuel7<=0&&held.go&&seconds-last7>8){last7=seconds;announce('Резерв · карта → Зима 8.3 → АЗС')}
+ if(fuel7<=0&&held.go&&seconds-last7>8){last7=seconds;announce('Резерв · карта → Зима 9.0 → АЗС')}
  if(panorama&&(abs(pos.speed)>1||held.go||held.back||held.slide||cruise))panorama=false;
  const v=hypot(pos.vx,pos.vy);
  if(task7){

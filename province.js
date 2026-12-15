@@ -69,15 +69,28 @@ for(let i=objects.length-1;i>=0;i--){
  const o=objects[i];if(o.t===0&&cleared6(o.x,o.y)){objects.splice(i,1);continue}
  if(o.t===0&&(abs(o.x)>424||abs(o.y)>424)&&roadGap(o.x,o.y)<11)objects.splice(i,1)
 }
+const wetBank90=(x,y)=>x>94&&x<158&&abs(y)<436||hypot((x+231)/96,(y-545)/81)<1;
+for(let i=objects.length-1;i>=0;i--){
+ const o=objects[i];if(o.t===0&&wetBank90(o.x,o.y))objects.splice(i,1)
+}
 const groves=new Map();
 for(let k=0;k<13100;k++){
  const x=rnd(-865,865),y=rnd(-865,865);
- if(max(abs(x),abs(y))<434||inLot(x,y)||roadGap(x,y)<12||x<westPass(y)&&x>westPass(y)-31&&abs(y)<668)continue;
+ if(wetBank90(x,y)||max(abs(x),abs(y))<434||inLot(x,y)||roadGap(x,y)<12||x<westPass(y)&&x>westPass(y)-31&&abs(y)<668)continue;
  if(y<-420&&abs(forestRoad(x,y).dist)<33)continue;
  const tree={x,y,size:rnd(.76,1.52),kind:floor(rnd(0,3)),t:0};
  const key=floor(x/64)+','+floor(y/64);
  if(!groves.has(key))groves.set(key,[]);
  groves.get(key).push(tree)
+}
+// A deep tree line outside the drivable square, continuous across its corners.
+for(let s of [-1,1])for(let axis of [0,1])for(let row=0;row<8;row++){
+ for(let i=-886;i<=886;i+=5){
+  const t=i+1.9*sin(i+row*14),v=s*(854+row*4+1.46*cos(i+row*7));
+  const x=axis?v:t,y=axis?t:v,key=floor(x/64)+','+floor(y/64);
+  if(!groves.has(key))groves.set(key,[]);
+  groves.get(key).push({x,y,kind:abs(i+row)%3,size:1.36+.32*cos(i*71+row),t:0})
+ }
 }
 function localTrees(x,y,r,visit){
  if(max(abs(x),abs(y))+r<430)return;

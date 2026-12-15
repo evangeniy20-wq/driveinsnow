@@ -1,16 +1,26 @@
 'use strict';
-const models=[['Север S','Седан',210],['Стрела R','Купе',310],['Волна','Универсал',180],['Тайга','Внедорожник',260],['Буран','Пикап',245],['BMW M3 GTR','E46 · V8',450]];
+const models=[['Север S','Седан',210],['Стрела R','Купе',310],['Волна','Универсал',180],['Тайга','Внедорожник',260],['Буран','Пикап',245],['BMW M3 GTR','E46 · V8',450],
+ ['Рысь RS','Горячий хэтчбек',264],['Атлас GT','Гран-туризмо',385],['Полярник 4×4','Экспедиционный',340],
+ ['Метеор V10','Суперкар',620],['Спутник','Минивэн',232],['Закат 72','Маслкар',406]];
 const palette=[['Лазурь','#4976c6'],['Рубин','#e54245'],['Фарфор','#ecf6ff'],['Графит','#333849'],['Мёд','#ffa441'],['Хвоя','#36b98f'],['Сирень','#b398f6']];
 const lensNames=['Кино','Плавная','Фикс.','Дрон','Погоня','Режиссёр','Горизонт'];
-const fleet=models.map((m,i)=>({camber:0,kit:0,voice:0,neon:0,power:1,drive:[1,1,0,2,2][i],suspension:i===1?2:1,clearance:i>2?2:1,wheels:0,spoiler:0,glass:0,esp:i!==1,paint:[0,1,2,5,4][i],plate:'С77'+(7-i)+'ЕВ77'}));
+const fleet=models.map((m,i)=>({camber:0,kit:0,voice:0,neon:0,power:1,drive:[1,1,0,2,2,1,0,2,2,1,0,1][i],suspension:i===1?2:1,clearance:[3,4,8].includes(i)?2:[7,9].includes(i)?0:1,wheels:0,spoiler:0,glass:0,esp:i!==1,paint:[0,1,2,5,4,0,1,6,5,4,2,0][i],plate:'С77'+((17-i)%10)+'ЕВ77'}));
 Object.assign(fleet[5],{drive:1,paint:0,esp:false,clearance:0,spoiler:2,voice:1,plate:'М333ВМ77'});
 let model=0,engine=true,high=false,blink=0,preview=0,settled=0,shiftDip=0,lastGear=0,pitchMotion=0,rollMotion=0,rollRate=0,pitchRate=0;
+for(let i=6;i<12;i++){
+ const f=fleet[i];f.plate='С'+(120+i*43)+'КР77';f.esp=![9,11].includes(i);f.wheels=i%4;
+ if(i===6||i===9)f.spoiler=1;
+}
 const carArt=new Map();
 const powerOf=i=>round(models[i][2]*[.78,1,1.36][fleet[i].power]);
-function thrust(){return (.32+powerOf(model)/309)*[1,.9,.98,.71,.69,.88][model]*[.95,1,1.05][fleet[model].drive]}
+function thrust(){return (.32+powerOf(model)/309)*[1,.9,.98,.71,.69,.88,1.08,.82,.69,.94,.71,.91][model]*[.95,1,1.05][fleet[model].drive]}
 function frameCar(idx,i){
- const f=fleet[i],key=[i,idx,f.paint,f.glass,f.spoiler].join('/');
+ const f=fleet[i],key=[i,idx,f.paint,f.glass,f.spoiler,f.kit,f.wheels,f.camber,f.clearance].join('/');
  if(carArt.has(key))return carArt.get(key);
+ if(i>=6){
+  const pic=preview90(i,idx*TAU/100,false);if(carArt.size>=72)carArt.delete(carArt.keys().next().value);
+  carArt.set(key,pic);return pic
+ }
  const n=i===5?200:i?170:256;
  const tile=surface(n,n,c=>{
   if(i===5&&!art.gtr)return gtr7(c,idx*TAU/100,f);
@@ -53,7 +63,7 @@ function details(c,i,a,k,snow){
   place(0,2.37,.18);c.transform(u,t*pitch,-t,u*pitch,0,0);c.fillStyle='#121923';c.fillRect(-1.11,0,2.22,.16)
  }
  if(f.spoiler&&!(i===5&&!art.gtr&&f.spoiler===2)){
-  const z=[1,1,1.52,1.84,1.03,1.22][i]+h;
+  const z=([1,1,1.52,1.84,1.03,1.22][i]??profiles82[i][2])+h;
   if(f.spoiler===2)for(let s of [-1,1]){
    place(s*.68,2,z);c.fillStyle='#192334';c.fillRect(-.055,-.23,.11,.29)
   }
@@ -74,7 +84,7 @@ function details(c,i,a,k,snow){
   c.textAlign='center';c.font='bold .154px Arial';c.fillStyle='#101829';c.fillText(f.plate,0,.06,.77)
  }
  if(snow>.01){
-  place(0,.27,[1.49,1.37,1.68,2.06,1.71,1.48][i]+h);
+  place(0,.27,profiles82[i][3]+.057+h);
   c.transform(u,pitch*t,-t,pitch*u,0,0);c.globalAlpha=snow*.91;c.fillStyle='#d5e6f4';
   c.beginPath();c.ellipse(0,0,.78,i===2||i===3?1.46:.73,0,0,TAU);c.fill();
   for(let n=0;n<55;n++){c.beginPath();c.arc(.73*sin(23*n),cos(n*3.1)*.71,.075,0,TAU);c.fill()}
@@ -86,7 +96,7 @@ function renderPlayer(idx,k,lum){
  g.save();g.translate(rollMotion*.05,-susp6.z-(f.clearance-1)*.105-.035*abs(rollMotion)+pitchMotion*.038);
  g.rotate(.034*(rollMotion*cos(pos.a+yaw)+pitchMotion*sin(pos.a+yaw)));
  sprite(frameCar(idx,model),0,-.6*k,6.4*k,6.4*k,.83+lum*.17);
- details(g,model,pos.a+yaw,k,settled);g.restore()
+ if(model<6)details(g,model,pos.a+yaw,k,settled);g.restore()
 }
 function addLights(c,main){
  const flash=main?blink:c.blink;
@@ -112,13 +122,8 @@ const options={
 function showroom(){
  const f=fleet[preview],c=$('showcase').getContext('2d');
  c.resetTransform();c.clearRect(0,0,540,230);
- const zoom=preview===5?52:81;c.translate(270,preview===5?145:140);c.scale(zoom,zoom);c.rotate(-.015);
- c.drawImage(art.shade,-2.62,-.69,5.24,1.57);
- if(f.neon){c.save();c.globalAlpha=.72;c.drawImage(neon7(f),-3,-1.5,6,3);c.restore()}
- const heading=preview===5?38:18;
- c.drawImage(frameCar(heading,preview),-3.2,-3.8-.105*(f.clearance-1),6.4,6.4);
- details(c,preview,heading*TAU/100,1,0);
- $('modelName').textContent=models[preview][0];$('modelType').textContent=models[preview][1]+' · '+powerOf(preview)+' л. с.';
+ c.drawImage(preview90(preview,2.185,true),0,0,540,230);
+ $('modelName').textContent=models[preview][0];$('modelType').textContent=(preview+1)+' / '+models.length+' · '+models[preview][1]+' · '+powerOf(preview)+' л. с.';
  $('plate').value=f.plate;
  for(const [id,[label,values]] of Object.entries(options)){
   $(id).innerHTML='<small>'+label+'</small>'+(id==='power'?powerOf(preview)+' л. с.':values[+f[id]])
@@ -159,6 +164,7 @@ $('beams').onclick=()=>{high=!high;dashboardInfo()};
 $('traction').onclick=()=>{fleet[model].esp=!fleet[model].esp;dashboardInfo()};
 for(const [id,val] of [['indL',-1],['hazard',2],['indR',1]])$(id).onclick=()=>{blink=blink===val?0:val;dashboardInfo()};
 function update(dt){
+ cover90=clamp(cover90+dt*(storm*(1-air8.rain)*.006-air8.rain*.012),0,1);
  const v=pos.speed,config=fleet[model],stiff=[5.7,8.5,12][config.suspension];
  action5(dt);driveStep(dt);northStep(dt);winterStep(dt);snowStep82(dt);
  const accel=clamp((pos.speed-v)/dt,-12,10);
@@ -234,6 +240,7 @@ function serviceTraffic(dt){
  }
 }
 function localLife(active){
+ animals90.length=0;
  for(const c of active){
   if(c.boarding){
    const f=clamp((c.phase-2.8)/2.4,0,1);
@@ -262,6 +269,10 @@ function localLife(active){
   const u=(seconds*1.21)%52,dir=u<26?1:-1,off=u<26?u-13:39-u;
   const xx=x+.57*sin(seconds*.9),yy=y+off+1.36*dir;
   pedestrian(x,y+off,1.07,abs(round(x))%5,dir>0?2:0,floor(seconds*9)%12);
+  if(baking8){
+   if(visible(xx,yy,4))animals90.push({x:xx,y:yy,dir,ownerX:x,ownerY:y+off,fur:['#bc8657','#adb3bb','#423531'][abs(round(x))%3]});
+   continue
+  }
   strut(x,y+off,1,xx,yy,.39,.029,'#b59276');
   local(xx,yy,dir===1?PI:0);
   sprite(art.shade,0,0,.78,1.08,.88);

@@ -99,6 +99,25 @@ async function start(){
  openLink7();info();$('load').hidden=true;requestAnimationFrame(frame)
 }
 function openLink7(){
+ const preview=location.hash.slice(1);
+ if(['chase','port','forest'].includes(preview)){
+  const day=preview==='forest',pursuit=preview==='chase';
+  demo81=true;$('new').textContent='Выйти из демо';$('saveHint').hidden=true;
+  model=day?8:9;enabled8=false;label8();lens=0;engine=true;fuel7=100;far=true;view.z=.77;manualUntil=0;
+  climate=1;hourMode=day?3:4;storm=.17;wet6=day?.08:.47;
+  Object.assign(air8,{travel:81,rain:0,fog:.045,depth:day?.49:.16,state:1,gust:.12,ice:0,temperature:-6,snow:storm});
+  toSpot(...(day?[-420,-831,0]:pursuit?[2,-9,0]:[120,82,-PI/2]));
+  rotateCam(pursuit?.33:.65);zoomFactor=.89;
+  if(pursuit){
+   hot6=true;hotLabel6();heat6=1.5;distance6=44;
+   route6.push({x:2,y:35,d:0},{x:2,y:-9,d:44});
+   Object.assign(patrol6[0],{active:true,x:2,y:10,a:0,v:22,d6:25});
+   const cross=cars.find(c=>c.axis&&c.street===0&&c.dir>0&&!c.bus);
+   Object.assign(cross,{x:-2.3,v:11,hidden:false});alignVehicle(cross)
+  }
+  changeHour();report8();$('lens').querySelector('span').textContent=lensNames[lens];
+  announce(day?'Лесной кордон':pursuit?'Погоня · держи газ':'Речной причал');return
+ }
  const area=['mall','market','snowballs','arcade','shops','rocks'].indexOf(location.hash.slice(1));
  if(area!==-1){
   const spot=dests[districtStart83+area],day=area===2||area===5;
@@ -186,6 +205,7 @@ function tileGround(){
   }
  if(near(126,view.y,43)){
   for(let y=floor((view.y-R)/24)*24;y<=view.y+R;y+=24){
+   if(y< -432||y>=432)continue;
    for(let x=96;x<156;x+=20)g.drawImage(art.water,x-.025,y-.03,20.05,24.06);
    if(!bridges.some(k=>abs(k*block-y-12)<13)){
     sprite(art.floes,107+14*(1+sin(y)),y+12,21,21,.47);
@@ -252,7 +272,7 @@ function tileGround(){
   if(!visible(p.x,p.y,16))continue;
   g.drawImage(art.cross,p.x-9.04,p.y-9.04,18.08,18.08)
  }
- frozenStreets();drawProvince();districts6();ground7();ground83();base();
+ frozenStreets();drawProvince();districts6();ground7();ground83();marks90();base();
  for(const cell of localProps(R+34))for(let o of cell){
   if(!visible(o.x,o.y,30))continue;
   if(o.t===0)sprite(art.shadow,o.x+.6,o.y+.85,o.size*10,o.size*10,.69);
@@ -298,7 +318,7 @@ function river(){
   const x=126+side*28;
   if(!near(x,view.y,11))continue;
   for(let y=floor((view.y-R-7)/3)*3;y<view.y+R+7;y+=3){
-   if(bridges.some(k=>abs(k*block-y)<10.3))continue;
+   if(abs(y)>432||bridges.some(k=>abs(k*block-y)<10.3))continue;
    local(x,y);
    box(-.44,0,.88,3.04,'#27354a');box(-.3,0,.6,3.04,'#53627a');
    strut(x,y,0,x,y,1.1,.2,'#192330');
@@ -376,23 +396,6 @@ function rail(o){
  strut(x,y,.772,x,y+o.size,.772,.028,'#a5a9ae');
  strut(x,y,.318,x,y+o.size,.318,.053,'#383d47')
 }
-function boat(){
- const x=114.4,y=67.2;
- if(!visible(x,y,25))return;
- base();sprite(art.shadow,x,y,10,21,.98);
- for(let i of [-1,1])for(let j=0;j<10;j++){
-  g.globalCompositeOperation='lighter';
-  sprite(art.yellow,x+i*2.35,y-5+j,3.8,2.1,.135);
-  sprite(art.warm,x+i*2.51,y-5.22+j,.84,1.34,.23)
- }
- g.globalCompositeOperation='source-over';flat(x,y,2.4);
- sprite(art.ferry,0,0,22,22,.61);
- for(let k=0;k<88;k++){
-  const t=k/87;flat(x+2.07,y+5.9-10.73*t,2.38-.63*abs(sin(t*PI*5)));
-  disc(0,0,.048,'#fff4c9');g.globalCompositeOperation='lighter';
-  sprite(art.yellow,0,0,.58,.58,.59);g.globalCompositeOperation='source-over'
- }
-}
 function propDraw(o){
  const {t,x,y,size,kind,rot}=o;
  if(t===0){
@@ -457,12 +460,12 @@ function drawCar(c,main){
  flat(c.x,c.y);
  if(c.park){
   const n=(round(c.a*2/PI)%4+4)%4;
-  body5(c,!c.wreck&&abs(yaw-.754)<.001?paint[n]:paintCar(idx,4),0,-.6*k,size,size,.7+.3*lum);
+  body5(c,c.type90!=null?trafficTile90(c,idx):!c.wreck&&abs(yaw-.754)<.001?paint[n]:paintCar(idx,4),0,-.6*k,size,size,.7+.3*lum);
   carExtras(c);frost6(c);return
  }
  const a=(ang*100-round(ang*100))*TAU/100;g.rotate(a*.8);
  // Desaturate reflections in the gaps between lamps.
- if(!main)body5(c,paintCar(idx,c.color),0,-.6*k,size,size,.74+lum*.26);
+ if(!main)body5(c,trafficTile90(c,idx),0,-.6*k,size,size,.74+lum*.26);
  else renderPlayer(idx,k,lum);
  g.globalCompositeOperation='lighter';
  if(main||lum>.08){
@@ -490,7 +493,7 @@ function paintTile(i,j,scale){
  view.x=cs*anchorX+ss*anchorY;view.y=cs*anchorY-ss*anchorX;
  sc=scale;sw=sh=side;R=side*1.04/sc;
  ox=BORDER-i*TILE;oy=BORDER-j*TILE;
- tileGround();river();boat();
+ tileGround();river();
 
  for(const cell of localProps(R+22))for(const o of cell)if(o.t>2&&visible(o.x,o.y,19))propDraw(o)
  g=prevCtx;
@@ -599,7 +602,7 @@ function scene(){
  for(let c of active)if(c.special!=='meet'||abs(c.x-612)>34&&c.y%3<1)beams(c,false);
  beams(pos,true);shadows71(active);barriers();
  drawSignals();drawWalkers();city8();life83();exhaust(active);wheelDust(active);
- streetLayers(active);chimney83();extra7();sparks5();air6();airport();for(const b of billboards)board(...b);scattering();
+ outside90();streetLayers(active);chimney83();extra7();sparks5();air6();airport();for(const b of billboards)board(...b);scattering();
  base();
  for(let p of spray){
   let t=seconds-p.t;if(t<0||t>1.3)continue;let s=(t*2.7+.37)*p.s;
@@ -697,7 +700,7 @@ function frame(ms){
   cameraStep(dt);saveMoment()
  }else if(studioMode==='replay')replayStep(dt);
  if(!paused||resized||studioMode==='replay'){
-  sc=renderScale();if(!world8())scene();powder82();fogBeams81();shafts81();birds();if(!garage7(pos.x,pos.y))snowAir(paused&&studioMode!=='replay'?0:dt);veil8();atmosphere();
+  sc=renderScale();if(!world8())scene();powder82();cloudDrift90();fogBeams81();shafts81();birds();if(!garage7(pos.x,pos.y))snowAir(paused&&studioMode!=='replay'?0:dt);veil8();atmosphere();
   shoreTalk();vista7();finishLight();if(studioMode==='photo')photoGrade();
   present();project8=false;resized=false;
   if(capture||writer)captureFrame();

@@ -108,7 +108,7 @@ for(const pole of [lamps[0],signals[0]]){
  blockContact(car,b,1,0);assert(pole.fall.y===-1&&car.vy<0);
  const after=car.vy;blockContact(car,b,1,0);assert.equal(car.vy,after);
 }
-assert.equal(models.length,6);
+assert.equal(models.length,12);
 assert.equal(models[5][0],'BMW M3 GTR');
 assert.equal(fleet[5].drive,1);
 model=5;held.go=held.boost=false;
@@ -204,5 +204,22 @@ for(model=0;model<models.length;model++){
   cursor8=0;car8(pos);assert(cursor8/36>1250);assert(buffer8.subarray(0,cursor8).every(Number.isFinite))
  }
 }
-console.log('OK: district map, mall access, store collisions, snowballs, retail geometry, snow packing, tyre spin, recovery, plow, wet road and lake reflections, six vehicle profiles, daylight, clouds, shadows, test-drive isolation, 3D car meshes, weather transitions, sleet, v6 save migration, M3 GTR, sprint, wash, fuel, vista, parking, lake meet, lamp and traffic light impacts, spawns, chain collision, side impact, player immunity, pursuit, drift, turbo');
+clearWrecks();reset6();hot6=true;heat6=3;const unit90=patrol6[0];Object.assign(unit90,{x:2,y:36,a:0,v:24,active:true,spin:0});const van90={x:1.55,y:33,a:PI/2,v:10,spin:0,active:true};
+Object.assign(pos,{x:2,y:17,a:0,vx:0,vy:-29});assert(pair90(unit90,van90));assert(unit90.wreck&&van90.wreck&&unit90.damage>0&&van90.damage>0&&chase90.lost>0);
+for(let k=0;k<120;k++){pos.y-=.29;chase6(.01,29,false)}assert.equal(heat6,0);assert(cd6>0&&!pos.damage);clearWrecks();assert(!unit90.active);hot6=false;reset6();
+const lead90={x:0,y:0,a:0,v:4},rear90={x:0,y:4.39,a:0,v:5};assert(!pair90(lead90,rear90));rear90.v=21;assert(pair90(lead90,rear90));assert(lead90.wreck&&rear90.wreck);clearWrecks();
+// A second unit continues chasing. The grid must detect a real patrol
+// and a crossing civilian without relying on a collision with the player.
+hot6=true;heat6=3;resetImpacts90();
+Object.assign(pos,{x:720,y:754});Object.assign(unit90,{x:720,y:757,v:24,a:0,active:true});
+patrol6[1].active=true;
+const civilian90=cars.find(c=>!c.bus);
+Object.assign(civilian90,{x:720.4,y:754.31,a:PI/2,v:10,hidden:false});
+contacts90(.03);assert(unit90.wreck&&civilian90.wreck);
+assert(!chase90.lost&&chase90.lock>0&&heat6>0&&patrol6[1].active);
+clearWrecks();reset6();
+assert(new Set(cars.map(c=>c.type90)).size>=9);
+for(const o of objects)if(o.t===0)assert(!wetBank90(o.x,o.y));
+for(const group of groves.values())for(const o of group)assert(!wetBank90(o.x,o.y));
+console.log('OK: patrol crash and escape, minor contact, rear-end crash, river banks, district map, mall access, store collisions, snowballs, retail geometry, snow packing, tyre spin, recovery, plow, wet road and lake reflections, twelve vehicle profiles, daylight, clouds, shadows, test-drive isolation, 3D car meshes, weather transitions, sleet, v6 save migration, M3 GTR, sprint, wash, fuel, vista, parking, lake meet, lamp and traffic light impacts, spawns, chain collision, side impact, player immunity, pursuit, drift, turbo');
 `,game,{timeout:15000})

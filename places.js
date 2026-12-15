@@ -138,8 +138,8 @@ function kiosk7(x,y,i){
 }
 function props7(q){
  const put=(x,y,show)=>{if(visible(x,y,12))q.push({depth:x*ss+y*cs,show})};
- if(view.x< -650)deer7(put);
- if(near(197,-520,44)){
+ if(!project8&&view.x< -650)deer7(put);
+ if(!project8&&near(197,-520,44)){
   put(197,-520,fir7);
   stalls7.forEach(([x,y],i)=>put(x,y,()=>kiosk7(x,y,i)));
   for(let i=0;i<32;i++){
@@ -158,8 +158,8 @@ function props7(q){
   put(647,-166,()=>board(647,-166,'P   −1'))
  }
  if(near(-540,-546,51)){
-  put(-548,-547,()=>firePit(-548,-547));
-  for(let i=0;i<9;i++){
+  if(!project8)put(-548,-547,()=>firePit(-548,-547));
+  if(!project8)for(let i=0;i<9;i++){
    const x=-548+2.35*cos(i*2.4),y=-547+2.35*sin(i*2.4);put(x,y,()=>pedestrian(x,y,1,i%5,i%4,0))
   }
   for(let i=0;i<2;i++){

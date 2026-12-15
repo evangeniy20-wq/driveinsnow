@@ -10,7 +10,7 @@ function label8(){
  btn.disabled=!gpu8
 }
 function initSpace8(){
- try{enabled8=localStorage.getItem('sever.space')!=='flat'}catch{}
+ try{enabled8=localStorage.getItem('sever.space')==='3d'||lens===6&&localStorage.getItem('sever.space')!=='flat'}catch{}
  if(typeof WebGLRenderingContext!=='undefined'){
   try{gpu8=renderer8()}catch{}
  }

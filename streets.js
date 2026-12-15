@@ -296,17 +296,17 @@ function life83(){
   for(let j=-2;j<=2;j++)glow(o.x+j*10,o.front+1.35,13,10);
   for(let i=0;i<12;i++){
    const t=(seconds*.973+i*8)%96;
-   pedestrian(o.x+24-abs(t-48),o.front+4.8+.51*(i%3)+sin(i*4.3),.91+.036*(i%4),i%5,t<48?1:3,f)
+   pedestrian(o.x+24-abs(t-48),o.front+4.8+.51*(i%3)+sin(i*4.3),.91+.036*(i%4),i%5,t<48?1:3,f,i%2?2:1)
   }
   for(let k=0;k<4;k++){
    const u=(seconds*1.19/TAU+k)%4,d=abs(u-2),s=u<2?-1:1;
-   pedestrian(o.x+s*(.55+d*.53),o.front+1.2+d*5.31,1,k,s<0?0:2,f)
+   pedestrian(o.x+s*(.55+d*.53),o.front+1.2+d*5.31,1,k,s<0?0:2,f,2)
   }
  }
  if(visible(42,211,38)){
   for(let k=0;k<10;k++){
    const t=(seconds*1.16+9*k)%88;
-   pedestrian(42+(k%2?1:-1)*(3.45+.73*sin(k+seconds*.46)),190+abs(t-44),.92+.03*(k%4),k%5,t<44?0:2,f)
+   pedestrian(42+(k%2?1:-1)*(3.45+.73*sin(k+seconds*.46)),190+abs(t-44),.92+.03*(k%4),k%5,t<44?0:2,f,k%3?2:1)
   }
  }
  for(const c of courts83)if(visible(c.x,c.y,15)){

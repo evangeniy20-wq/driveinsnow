@@ -40,7 +40,7 @@ function iceLight71(active){
  if(!baking8)for(const c of [pos,...active]){
   if(((c.x+231)/91)**2+((c.y-545)/75)**2>1||!visible(c.x,c.y,6))continue;
   const idx=(round((PI-c.a-yaw)*100/TAU)%100+100)%100;
-  const img=c===pos?frameCar(idx,model):paintCar(idx,(c.color||0)%5);
+  const img=c===pos?frameCar(idx,model):trafficTile90(c,idx);
   flat(c.x,c.y);g.scale(1,-1);
   sprite(img,0,-.85,6.42,6.42,.115)
  }
@@ -147,6 +147,7 @@ function shoreTalk(){
  g.fillStyle='#f6ead7';g.fillText(msg,0,-4);g.restore()
 }
 function queueLake(queue){
+ if(project8)return;
  if(!near(-231,590,44))return;
  const add=(x,y,show)=>{if(visible(x,y,6))queue.push({depth:x*ss+y*cs,show})};
  for(const o of guests)add(o.x,o.y,()=>guest(o));

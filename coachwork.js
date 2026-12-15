@@ -57,13 +57,19 @@ const profiles82=[
  [2.42,.97,.96,1.52,-1.09,-.46,1.67,2.19,.379],
  [2.44,1.024,1.15,1.82,-1.09,-.64,1.73,2.22,.432],
  [2.58,1.058,1.13,1.75,-1.13,-.65,.29,.51,.435],
- [2.34,1.012,.91,1.355,-1.09,-.424,.699,1.56,.373]
+ [2.34,1.012,.91,1.355,-1.09,-.424,.699,1.56,.373],
+ [2.019,.923,.952,1.47,-1.14,-.592,1.19,1.78,.344],
+ [2.549,1.007,.984,1.398,-1.24,-.376,.776,1.962,.39],
+ [2.423,1.061,1.197,1.98,-1.092,-.923,1.934,2.245,.456],
+ [2.297,1.075,.827,1.174,-1.533,-.528,.363,1.139,.354],
+ [2.614,1.01,1.003,1.878,-1.77,-1.04,2.127,2.427,.389],
+ [2.478,1.038,.947,1.341,-.895,-.415,.77,1.472,.387]
 ];
 const trafficTrim82={kit:0,glass:1,spoiler:0};
 function coach82(point,i,paint,f,lights,brake,blinkOn,c){
  const hero=c===pos;
  const [L,width,T,H,nose,a,b,back,r]=profiles82[i];
- const sport=i===5,coupe=sport||i===1,tall=i===3||i===4,wagon=i===2||i===3;
+ const sport=i===5,coupe=sport||[1,6,7,9,11].includes(i),tall=[3,4,8,10].includes(i),wagon=[2,3,8,10].includes(i);
  const B=width+(f.kit===2?.059:0),axle=L*.614,arch=r+.084;
  const dark='#111924',rubber='#0b1019',steel='#bbc7d1',trim='#364252',blue='#123c91';
  const glass=['#1b2b45','#131f32','#080f1c'][f.glass],glassMode=f.glass===2?1:2;
@@ -79,6 +85,7 @@ function coach82(point,i,paint,f,lights,brake,blinkOn,c){
   if(sign===-1)Y.push(-.64,0,.61)
  }
  Y.push(L-.27,L-.094,L);
+ Y.sort((a,b)=>a-b);
  const endZ=tall?.25:.156;
  for(const side of [-1,1]){
   let last;
@@ -133,7 +140,9 @@ function coach82(point,i,paint,f,lights,brake,blinkOn,c){
   sideGlass(nose,back,a,b,.89,1,paint,1);
   const pane=(u,v,l,r,c=glass,m=glassMode)=>sideGlass(u,v,l,r,.095,.89,c,m);
   pane(nose,nose+.099,a,a+.074,paint,1);
-  pane(nose+.099,post-.051,a+.074,post-.083);
+  if(hero&&!f.glass&&side===-1){
+   sideGlass(nose+.099,post-.051,a+.074,post-.083,.095,.24,glass,glassMode)
+  }else pane(nose+.099,post-.051,a+.074,post-.083);
   pane(post-.051,post+.03,post-.083,post+.021,dark,1);
   if(i===4)pane(post+.03,back,post+.021,b,paint,1);
   else{
@@ -229,6 +238,7 @@ function coach82(point,i,paint,f,lights,brake,blinkOn,c){
   endPanel(-.031,.031,z-.094,z-.049,steel,1,.042);
   if(!front&&brake)endPanel(-.227,.227,z-.032,z-.009,'#ff4328',3,.056)
  }
+ trim90(point,i,B,c,paint,f,hero);
  if(i===0)box(0,.141,H+.034,1.016,.709,.011,glass,glassMode);
  if(i===4){
   box(0,1.49,T+.045,1.53,1.82,.028,dark);
@@ -243,12 +253,12 @@ function coach82(point,i,paint,f,lights,brake,blinkOn,c){
   box(0,L-.288,h,highWing?1.98:1.72,highWing?.253:.16,.05,highWing?dark:paint,1);
   box(0,L-.175,h+.039,highWing?1.94:1.7,.044,.023,trim,1)
  }
- if(c.park||hero&&settled>.14)box(0,(a+b)*.5,H+.044,1.35*(c.park?.84:settled),b-a-.124,.031,'#bdc9d7');
+ if(c.park||hero&&settled>.14)frost90(point,i,hero?settled:parkSnow90(c));
  if(!hero){
   for(const s of [-1,1])for(const k of [-1,1])wheel8(point,s*(B-.064),k*axle,r,r,0,steel,false,seconds*(c.v||0));
   return
  }
  const ca=cos(pos.a),sa=sin(pos.a);
- const axlePoint=(x,y,z)=>[pos.x+ca*x-sa*y,pos.y+sa*x+ca*y,z];
+ const axlePoint=previewing90?point:(x,y,z)=>[pos.x+ca*x-sa*y,pos.y+sa*x+ca*y,z];
  for(const s of [-1,1])for(const k of [-1,1])rim82(axlePoint,s,k*axle,r,B-.072,f,pos.wheel82||0)
 }
