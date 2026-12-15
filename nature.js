@@ -126,7 +126,7 @@ for(let y=-613;y<664;y+=73)wildlife90.push({x:westPass(y)+9,y,j:abs(y)%2,k:1});
 function wildlifeMesh90(o){
  const {x,y,j,k}=o,t=seconds*(j===1?.71:.39)+x+k;
  const a=x+sin(t)*(j===2?1.84:2.86),b=y+cos(t*2)*.79,s=cos(t)>0?1:-1;
- const h=j===1?.217*max(0,sin(t*8)):0;
+ if(j!==2)foot10(a,b,s>0?1:3,true);const h=j===1?.217*max(0,sin(t*8)):0;
  const col=['#c36223','#e4ecfc','#76513a'][j],p=(u,v,w)=>[a+s*u,b+v,w+h];
  const orb=(u,v,w,l,d,r,c)=>orb90(...p(u,v,w),l,d,r,c,6);
  if(j===2){

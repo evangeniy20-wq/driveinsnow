@@ -42,7 +42,7 @@ function atmosphere(){
 function saveDrive(){
  if(!ready||studioMode||demo81)return;
  lastSave=seconds;
- try{localStorage.setItem('sever.save4',JSON.stringify({x:pos.x,y:pos.y,a:pos.a,distance,seconds,model,fleet,fuel7,dirt7,cover90,fuelVersion:1,weather8:{...air8},wet6,
+ try{localStorage.setItem('sever.save4',JSON.stringify({x:pos.x,y:pos.y,a:pos.a,distance,seconds,model,fleet,fuel7,dirt7,cover90,deck10,fuelVersion:1,weather8:{...air8},wet6,
   engine,high,settled,controlMode,hourMode,far,climate,lens,yaw,railOffset,flightOffset,zoomFactor,station:station<4?station:0,
   rays:rayPower81,brightness:+$('brightness').value,music:+$('musicLevel').value,car:+$('carLevel').value}))}catch{}
 }
@@ -56,6 +56,7 @@ function restoreDrive(){
    const num=(v,l,h)=>Number.isFinite(v)?clamp(v,l,h):l;
    pos.x=view.x=p.x;pos.y=view.y=p.y;pos.a=p.a;
    fuel7=(!Number.isFinite(p.fuel7)||(!p.fuelVersion&&p.fuel7===0))?100:num(p.fuel7,0,100);dirt7=num(p.dirt7,0,1);
+   deck10=garage7(p.x,p.y)?round(num(p.deck10,0,2)):0;
    model=round(num(p.model,0,models.length-1));distance=num(p.distance,0,1e10);seconds=lightTime=num(p.seconds,0,1e10);
    fleet.forEach((f,i)=>{
     const data=p.fleet[i];if(!data)return;

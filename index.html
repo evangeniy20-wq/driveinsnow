@@ -6,40 +6,40 @@
 <meta name="theme-color" content="#091522">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Север 9.0 — Ночная поездка</title>
-<link rel="stylesheet" href="style.css?v=90">
+<title>Север 10.0 — Ночная поездка</title>
+<link rel="stylesheet" href="style.css?v=100">
 <link rel="preload" href="a/manrope.ttf" as="font" type="font/ttf" crossorigin>
-<script defer src="world.js?v=90"></script>
-<script defer src="province.js?v=90"></script>
-<script defer src="districts.js?v=90"></script>
-<script defer src="drive.js?v=90"></script>
-<script defer src="citylife.js?v=90"></script>
-<script defer src="cinema.js?v=90"></script>
-<script defer src="landmarks.js?v=90"></script>
-<script defer src="gtr.js?v=90"></script>
-<script defer src="extras.js?v=90"></script>
-<script defer src="studio.js?v=90"></script>
-<script defer src="season.js?v=90"></script>
-<script defer src="action.js?v=90"></script>
-<script defer src="north.js?v=90"></script>
-<script defer src="lake.js?v=90"></script>
-<script defer src="winter.js?v=90"></script>
-<script defer src="places.js?v=90"></script>
-<script defer src="lighting.js?v=90"></script>
-<script defer src="weather.js?v=90"></script>
-<script defer src="software.js?v=90"></script>
-<script defer src="space.js?v=90"></script>
-<script defer src="coachwork.js?v=90"></script>
-<script defer src="storefronts.js?v=90"></script>
-<script defer src="mesh.js?v=90"></script>
-<script defer src="sun.js?v=90"></script>
-<script defer src="winterroad.js?v=90"></script>
-<script defer src="streets.js?v=90"></script>
-<script defer src="fleet.js?v=90"></script>
-<script defer src="volume.js?v=90"></script>
-<script defer src="impacts.js?v=90"></script>
-<script defer src="nature.js?v=90"></script>
-<script defer src="scene.js?v=90"></script>
+<script defer src="world.js?v=100"></script>
+<script defer src="province.js?v=100"></script>
+<script defer src="districts.js?v=100"></script>
+<script defer src="drive.js?v=100"></script>
+<script defer src="citylife.js?v=100"></script>
+<script defer src="cinema.js?v=100"></script>
+<script defer src="landmarks.js?v=100"></script>
+<script defer src="gtr.js?v=100"></script>
+<script defer src="extras.js?v=100"></script>
+<script defer src="studio.js?v=100"></script>
+<script defer src="season.js?v=100"></script>
+<script defer src="action.js?v=100"></script>
+<script defer src="north.js?v=100"></script>
+<script defer src="lake.js?v=100"></script>
+<script defer src="winter.js?v=100"></script>
+<script defer src="places.js?v=100"></script>
+<script defer src="lighting.js?v=100"></script>
+<script defer src="weather.js?v=100"></script>
+
+<script defer src="coachwork.js?v=100"></script>
+<script defer src="storefronts.js?v=100"></script>
+<script defer src="mesh.js?v=100"></script>
+<script defer src="sun.js?v=100"></script>
+<script defer src="winterroad.js?v=100"></script>
+<script defer src="streets.js?v=100"></script>
+<script defer src="fleet.js?v=100"></script>
+<script defer src="volume.js?v=100"></script>
+<script defer src="impacts.js?v=100"></script>
+<script defer src="nature.js?v=100"></script>
+<script defer src="living.js?v=100"></script>
+<script defer src="scene.js?v=100"></script>
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -91,14 +91,14 @@
 <input hidden id="audioFile" type="file" accept="audio/*" multiple>
 <div id="sheet" hidden>
 <section id="menu" class="panel" hidden>
-<div class="kicker"><svg><use href="#snow"/></svg> СЕВЕР 9.0</div>
+<div class="kicker"><svg><use href="#snow"/></svg> СЕВЕР 10.0</div>
 <div id="devices" role="group" aria-label="Версия игры"><button>Авто</button><button>Телефон</button><button>ПК</button></div>
 <h1>Пауза</h1>
 <p id="trip"></p>
 <div class="modes">
 <button id="radio"><small>Радио</small><span>Ночь · Lo-fi</span></button>
 <button id="climate"><small>Погода</small><span>Авто</span></button>
-<button id="space"><small>Мир</small><span>3D</span></button>
+
 <button id="quality"><small>Графика</small><span>High</span></button>
 <button id="lens"><small>Камера</small><span>Кино</span></button>
 </div>
@@ -112,7 +112,7 @@
 </div>
 <div id="tips" hidden><div class="guide touch">Кнопка сверху приглашает на гонку или включает обслуживание на АЗС. Разгонись и сдвинь палец с газа вверх на «Дрифт». Удерживай его и поворачивай. Для выхода отпусти обе кнопки. Задний ход — удерживай тормоз. «Турбо» даёт 4 секунды ускорения. Запас виден под спидометром. Нажми «Вид» в меню машины, чтобы скрыть панель. Вернуть её можно касанием экрана.</div>
 <div class="guide keys">WASD или стрелки — езда. Пробел — дрифт. Shift — турбо. V — скрыть панель. R — действие рядом с машиной. Мышь — поворот камеры, колесо — масштаб. M — карта, C — камера, T — автопрогулка, Esc — пауза. Q и E — поворотники, H — аварийка, L — свет, I — мотор.</div>
-<div class="hint">В режиме «Горизонт» камера следует за машиной и показывает дорогу и небо. Два пальца меняют масштаб и поворачивают камеру. Двойное касание сбрасывает ракурс. Значок машины открывает свет, поворотники и мотор. <span id="saveHint">Изменения сохраняются на этом устройстве.</span></div></div></section>
+<div class="hint">В режиме «За рулём» камера поворачивается вслед за машиной. Два пальца меняют масштаб и поворачивают камеру. Двойное касание сбрасывает ракурс. Значок машины открывает свет, поворотники и мотор. <span id="saveHint">Изменения сохраняются на этом устройстве.</span></div></div></section>
 <section id="garage" class="panel" hidden>
  <div class="maphead"><h2>Гараж</h2><button class="round" id="closeGarage" aria-label="Закрыть гараж"><svg><use href="#close"/></svg></button></div>
  <div class="workshop">
@@ -125,7 +125,7 @@
  </div></div>
 </section>
 <section id="citymap" class="panel" hidden>
-<div class="maphead"><h2>Карта</h2><button id="mapPage">За город →</button><button id="special6">Ещё</button><button id="places7">Зима 9.0</button><button id="areas83">Районы</button><button class="round" id="exitMap" aria-label="Закрыть карту"><svg><use href="#close"/></svg></button></div>
+<div class="maphead"><h2>Карта</h2><button id="mapPage">За город →</button><button id="special6">Ещё</button><button id="places7">Зима 10.0</button><button id="areas83">Районы</button><button class="round" id="exitMap" aria-label="Закрыть карту"><svg><use href="#close"/></svg></button></div>
 <div class="grid"><canvas id="chart" width="840" height="840"></canvas><div id="spots"><p>Быстрый переезд</p></div></div>
 </section>
 </div>

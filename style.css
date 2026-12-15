@@ -330,3 +330,4 @@ body.sideways{--safe-top:env(safe-area-inset-right,0px);--safe-bottom:env(safe-a
  #garage #paints{gap:4px}#garage #paints button{width:20px;height:20px}
  #garage #reg{margin-top:5px}
 }
+#menu .modes{grid-template-columns:repeat(4,minmax(0,1fr))}#spots{overflow-y:auto;min-height:0}

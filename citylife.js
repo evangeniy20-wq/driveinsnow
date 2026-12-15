@@ -219,9 +219,9 @@ function pedestrian(x,y,h,kind,j,f,bag90=0){
   x+=dx/d*skip;y+=dy/d*skip;f=floor(16*seconds)%12
  }
  if(!visible(x,y,4))return;
- if(baking8){crowd8.push({x,y,h,kind,j,f,bag90});return}
+ foot10(x,y,j,false);if(baking8){crowd8.push({x,y,h,kind,j,f,bag90});return}
  local(x,y);sprite(art.shadow,.14,.12,1.2,1.5,.66);
- flat(x,y);g.globalAlpha=.87;g.drawImage(art.crowd,f*96,(kind*4+j)*96,96,96,-1.15*h,-1.91*h,2.3*h,2.3*h);g.globalAlpha=1
+ flat(x,y);g.globalAlpha=.87;g.drawImage(art.crowd,f*96,(kind*4+j)*96,96,96,-1.15*h,-1.91*h,2.3*h,2.3*h);g.globalAlpha=1;carry10(bag90,j,h)
 }
 function drawWalkers(){
  for(let w of walks){
@@ -268,7 +268,7 @@ function exhaust(active){
    const a=sin(c.a),b=cos(c.a),len=c.bus?4.37:c===pos?2.54:2.34;
    const speed=c===pos?hypot(c.vx,c.vy):c.v;
    const offset=-.69+rand(-.08,.08),q=rand(.72,1.4);
-   mist.push({t:seconds,x:c.x-a*len+b*offset,y:c.y+b*len+a*offset,vx:-a*q+.05,vy:b*q+.13,w:rand(.8,1.25),life:rand(.98,1.53),alpha:(c.bus?.43:.34)/(1+speed*.072)})
+   mist.push({t:seconds,x:c.x-a*len+b*offset,y:c.y+b*len+a*offset,vx:-a*q+.05,vy:b*q+.13,w:rand(.8,1.25),life:rand(.98,1.53)*clamp(1-air8.temperature*.044,.4,2),alpha:clamp(.65-air8.temperature*.054,.18,1.3)*(c.bus?.43:.34)/(1+speed*.072)})
   }
  }
  for(let i=mist.length-1;i>=0;i--){

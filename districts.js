@@ -14,7 +14,10 @@ const districtStart83=dests.length;
 dests.push(['ТЦ «Полюс»',210,-3.6,PI/2],['Зимняя ярмарка',42,228,0],
  ['Снежный двор',-378,243,PI/2],['ТЦ «Меридиан»',-210,248.4,PI/2],
  ['Улица витрин',-250,-192.8,0],['Скальный поворот',westPass(-228)+1.85,-228,-Math.atan((westPass(-227)-westPass(-229))*.5)]);
+const start10=dests.length,routes10=['ski','village','docks','airfield','decks','circuit','iceway','yard','build'];
+dests.push(['Курорт «Пик»',-544,-574,PI],['Деревня Сосны',-330,674,PI/2],['Контейнерный порт',488,404,PI/2],['Авиагавань',318,646,PI/2],['Паркинг • 3 уровня',631,-166,-PI/2],['Старое кольцо',-615,775,PI/2],['Ледяная река',-672,563,0],['Уютный двор',-670,-223,0],['Новая стройка',674,315,0]);
 function area83(x,y){
+ for(let i=start10;i<dests.length;i++)if(hypot(x-dests[i][1],y-dests[i][2])<17)return dests[i][0];
  if(abs(x-210)<35&&abs(y+42)<49)return 'ТЦ «Полюс»';
  if(abs(x+210)<35&&abs(y-210)<49)return 'ТЦ «Меридиан»';
  if(abs(x-42)<34&&abs(y-210)<46)return 'Зимняя ярмарка';
@@ -105,7 +108,7 @@ for(const o of houses){
  for(const j of [o.x>snapX?1:3,o.y>snapY?2:0]){
   const axis=j%2,dist=axis?abs(o.x-snapX)-o.w/2:abs(o.y-snapY)-o.d/2;
   if(dist<9||dist>15||key%3===0&&axis===0&&snapX!==-252)continue;
-  const f=front83(o.x,o.y,j);
+  const f=front83(o.x,o.y,j);f.owner=o;
   f.base=(axis?o.w:o.d)/2;
   f.span=(axis?o.d:o.w)/2;
   f.id=(key+j*7+floor((o.x+420)/32)+floor((o.y+420)/42))%8;

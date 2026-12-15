@@ -14,7 +14,7 @@ $('areas83').onclick=()=>{
  $('spots').querySelectorAll('button').forEach((b,i)=>b.hidden=i<districtStart83)
 };
 function resetWinter(){
- race7=task7=rescue7=null;panorama=false;roll7=0;cheer7=0;scan7=0;
+ resetTown10();race7=task7=rescue7=null;panorama=false;roll7=0;cheer7=0;scan7=0;
  rival7.active=tow7.active=false;plowed7.length=snow7.length=0;last7=seconds-10;
  $('event7').hidden=true
 }
@@ -26,6 +26,7 @@ function eventKind(){
  if(task7)return 'service';
  if(near7(470,-349,13)&&abs(pos.speed)<1)return 'fill';
  if(near7(-730,-500,15)&&abs(pos.speed)<1)return 'vista';
+ if(garage7(pos.x,pos.y)&&abs(pos.speed)<2)return 'deck';
  if(near7(-580,-838,24)||near7(-540,512,45)||near7(-231,586,17)||garage7(pos.x,pos.y))return 'challenge';
  if(runners5.some(c=>c.special==='racer'&&!c.wreck&&near7(c.x,c.y,13)))return 'challenge';
  return ''
@@ -34,10 +35,14 @@ function eventHUD(){
  const b=$('event7'),kind=eventKind();b.hidden=!kind;
  if(!kind)return;
  const r=race7;
- b.textContent=({back:'Вернуться',vista:'Панорама города',fill:'Заправить и помыть · '+round(fuel7)+'%',challenge:'Вызвать на 400 м',service:'Мойка · '+Math.ceil(task7?.time||0)+' с',race:r&&(r.t<0?'Старт через '+Math.ceil(-r.t):max(0,Math.ceil(-180-pos.x))+' м  ·  '+r.t.toFixed(1)+' с  ×')})[kind]
+ b.textContent=({deck:'Этаж '+(deck10+1)+' → '+((deck10+1)%3+1),back:'Вернуться',vista:'Панорама города',fill:'Заправить и помыть · '+round(fuel7)+'%',challenge:'Вызвать на 400 м',service:'Мойка · '+Math.ceil(task7?.time||0)+' с',race:r&&(r.t<0?'Старт через '+Math.ceil(-r.t):max(0,Math.ceil(-180-pos.x))+' м  ·  '+r.t.toFixed(1)+' с  ×')})[kind]
 }
 $('event7').onclick=()=>{
  const k=eventKind();
+ if(k==='deck'){
+  const next=(deck10+1)%3;
+  if(next&&(next===1?[593,624]:[604,637]).some(x=>hypot(pos.x-x,pos.y+167)<3.4)){announce('Отъедь от колонны');return}
+  deck10=next;announce('Паркинг • этаж '+(deck10+1))}
  if(k==='challenge')startSprint();
  if(k==='race')endSprint('Заезд отменён');
  if(k==='vista'||k==='back'){panorama=k==='vista';clearInput()}
@@ -140,7 +145,7 @@ function winterStep(dt){
  if(!race7&&seconds-last7>8&&runners5.some(c=>c.special==='racer'&&!c.wreck&&near7(c.x,c.y,13))){
   last7=seconds;announce('Гонщик предлагает заезд')
  }
- if(fuel7<=0&&held.go&&seconds-last7>8){last7=seconds;announce('Резерв · карта → Зима 9.0 → АЗС')}
+ if(fuel7<=0&&held.go&&seconds-last7>8){last7=seconds;announce('Резерв · карта → Зима 10.0 → АЗС')}
  if(panorama&&(abs(pos.speed)>1||held.go||held.back||held.slide||cruise))panorama=false;
  const v=hypot(pos.vx,pos.vy);
  if(task7){
@@ -181,7 +186,7 @@ function voices7(){
 function mix7(t){
  if(!crowd7)return;
  const set=(p,v)=>p.setTargetAtTime(v,t,.046);
- const m=clamp(1-min(hypot(pos.x+231,pos.y-588),hypot(pos.x-197,pos.y+520),hypot(pos.x+540,pos.y-510))/35,0,1);
+ const m=clamp(1-min(...walks.filter(w=>abs(w.x-pos.x)+abs(w.y-pos.y)<40).map(w=>12+hypot(w.x-pos.x,w.y-pos.y)*.65),hypot(pos.x+231,pos.y-588),hypot(pos.x-197,pos.y+520),hypot(pos.x+540,pos.y-510))/35,0,1);
  set(crowd7.bus.gain,.22*m);
  if(!m)return;
  crowd7.voices.forEach(({osc,amp,filter},i)=>{

@@ -2,7 +2,7 @@
 // Looking across the road is intentional at the two plazas. Follow mode
 // aligns the camera with the car again once it starts moving.
 function districtCam83(k){
- if(lens===6)rotateCam([0,.08,0,-.09,1.29,-pos.a][k-districtStart83])
+ if(lens===6&&k<start10)rotateCam([0,.08,0,-.09,1.29,-pos.a][k-districtStart83])
 }
 for(const group of land83.values())for(const o of group){
  if(o.rock&&o.w>.8&&lane82(o.x,o.y)>10&&
@@ -88,6 +88,7 @@ function ground83(){
  }
  base();
  nearby83(view.x,view.y,R+10,o=>{
+  if(o.broken10>seconds)return;
   if(!visible(o.x,o.y,10))return;
   sprite(art.shade,o.x+.19,o.y+.19,o.w*3.23,o.d*3.27,.63);
   if(!baking8){

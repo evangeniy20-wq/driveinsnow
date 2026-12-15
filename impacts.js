@@ -6,7 +6,7 @@ let pairClock90=0;
 function resetImpacts90(){chase90.lost=chase90.lock=pairClock90=0}
 function lostCar90(c){
  if(!hot6||!heat6||!patrol6.includes(c))return;
- c.v90=0;arrest6=0;
+ c.v90=0;arrest6=0;searchState10.heli=false;searchState10.block=null;
  const remaining=patrol6.filter(o=>o.active&&!o.wreck).length;
  Object.assign(chase90,{lock:10,lastX:c.x,lastY:c.y,lost:remaining?0:.001});
  heat6=max(.2,heat6-1.3);

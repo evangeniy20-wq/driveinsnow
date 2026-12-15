@@ -90,7 +90,7 @@ async function start(){
    c.putImageData(data,0,0)
   })
  }
- restoreDrive();initSpace8();ready=true;
+ restoreDrive();ready=true;
  addEventListener('hashchange',()=>{
   // Start with a clean simulation when leaving the test drive, even on Back.
   if(demo81){location.reload();return}
@@ -100,10 +100,25 @@ async function start(){
 }
 function openLink7(){
  const preview=location.hash.slice(1);
+ const id=routes10.indexOf(preview);
+ if(id>=0){
+  demo81=true;$('new').textContent='Выйти из демо';$('saveHint').hidden=true;
+  const k=start10+id;model=id===4?9:8;lens=0;engine=true;fuel7=100;far=true;zoomFactor=.86;view.z=.86;
+  hourMode=[1,4,7].includes(id)?1:4;climate=1;storm=.23;wet6=.58;
+  toSpot(...dests[k].slice(1));arrive10(k);changeHour();report8();$('lens').querySelector('span').textContent=lensNames[lens];announce(dests[k][0]);return
+ }
+ if(preview==='manhunt'){
+  demo81=true;$('new').textContent='Выйти из демо';$('saveHint').hidden=true;
+  model=11;lens=0;engine=true;fuel7=100;far=true;zoomFactor=.78;view.z=.8;climate=1;hourMode=1;
+  toSpot(-82,59,0);rotateCam(.21);hot6=true;hotLabel6();heat6=5;distance6=70;
+  route6.push({x:-82,y:129,d:0},{x:-82,y:59,d:70});
+  Object.assign(patrol6[0],{active:true,x:-82,y:81,a:0,v:17,d6:48});
+  pos.vy=-15;changeHour();report8();$('lens').querySelector('span').textContent=lensNames[lens];announce('Максимальный розыск');return
+ }
  if(['chase','port','forest'].includes(preview)){
   const day=preview==='forest',pursuit=preview==='chase';
   demo81=true;$('new').textContent='Выйти из демо';$('saveHint').hidden=true;
-  model=day?8:9;enabled8=false;label8();lens=0;engine=true;fuel7=100;far=true;view.z=.77;manualUntil=0;
+  model=day?8:9;lens=0;engine=true;fuel7=100;far=true;view.z=.77;manualUntil=0;
   climate=1;hourMode=day?3:4;storm=.17;wet6=day?.08:.47;
   Object.assign(air8,{travel:81,rain:0,fog:.045,depth:day?.49:.16,state:1,gust:.12,ice:0,temperature:-6,snow:storm});
   toSpot(...(day?[-420,-831,0]:pursuit?[2,-9,0]:[120,82,-PI/2]));
@@ -122,7 +137,7 @@ function openLink7(){
  if(area!==-1){
   const spot=dests[districtStart83+area],day=area===2||area===5;
   demo81=true;$('new').textContent='Выйти из демо';$('saveHint').hidden=true;
-  model=5;enabled8=true;label8();lens=gpu8?6:0;engine=true;fuel7=100;far=false;view.z=1;manualUntil=0;
+  model=5;lens=0;engine=true;fuel7=100;far=false;view.z=1;manualUntil=0;
   climate=1;hourMode=day?3:4;storm=.17;wet6=day?.08:.47;
   Object.assign(air8,{travel:81,rain:0,fog:.045,depth:day?.49:.16,state:1,gust:.12,ice:0,temperature:-6,snow:storm});
   toSpot(...spot.slice(1));zoomFactor=1.05;districtCam83(districtStart83+area);
@@ -132,7 +147,7 @@ function openLink7(){
  const wet=location.hash==='#slush',powder=location.hash==='#powder';
  if(wet||powder||location.hash==='#sunset'){
   demo81=true;$('new').textContent='Выйти из демо';$('saveHint').hidden=true;
-  model=5;lens=6;enabled8=true;label8();hourMode=4;climate=1;
+  model=5;lens=6;hourMode=4;climate=1;
   far=false;zoomFactor=1;view.z=1;manualUntil=0;engine=true;fuel7=100;
   storm=.16;wet6=.33;Object.assign(air8,{travel:81,rain:0,fog:.048,gust:.12,ice:0,depth:.19,state:1,temperature:-5,snow:.16});
   if(wet){
@@ -450,7 +465,7 @@ function beams(c,main){
 function drawCar(c,main){
  if(c.freight)return truck7(c);
  if(c.bus)return busBody(c);
- if(c.special==='plow')plowBlade(c);
+ if(c===fire10)return fireBody10(c);if(c.special==='plow')plowBlade(c);
  const k=main?1.06:.966;
  local(c.x,c.y,c.a);
  sprite(art.shade,0,.27,k*2.64,k*5.7,.98);sprite(art.shade,0,.18,k*3.45,k*7,.98);sprite(art.shade,0,.16,k*2.96,k*6.4,.956);
@@ -553,7 +568,7 @@ function streetLayers(active){
  for(const c of parked)if(visible(c.x,c.y,7))queue.push({depth:c.x*ss+c.y*cs,car:c});
  for(const c of [...active,pos])queue.push({depth:c.x*ss+c.y*cs,car:c});
  for(const b of stops)if(visible(b.x,b.y,10))queue.push({depth:b.x*ss+b.y*cs,stop:b});
- props7(queue);queueLake(queue);queue.sort((a,b)=>a.depth-b.depth);
+ life10(queue);props7(queue);queueLake(queue);queue.sort((a,b)=>a.depth-b.depth);
  for(const item of queue){
   if(item.show){item.show();continue}
   if(item.vent){ventSteam(item.vent);continue}
@@ -564,7 +579,7 @@ function streetLayers(active){
   if(o.t===2||o.t===8){const alpha=houseOpacity(o);
    if(o.retail)retailFlat83(o,alpha);
    else{
-    drawBlock(o,alpha);
+    drawBlock(o,alpha);roof10(o,alpha);
     if(o.shops83&&alpha>.72){
      for(const f of o.shops83)if(f.u*cs-f.v*ss>.05)signFlat83(f,f.id,f.span*1.6,f.base+.12,.18,3.54)
     }else neonShop7(o)
@@ -601,8 +616,8 @@ function scene(){
  weather7(active);iceLight71(active);lakeGround();street6(active);localLife(active);festival();
  for(let c of active)if(c.special!=='meet'||abs(c.x-612)>34&&c.y%3<1)beams(c,false);
  beams(pos,true);shadows71(active);barriers();
- drawSignals();drawWalkers();city8();life83();exhaust(active);wheelDust(active);
- outside90();streetLayers(active);chimney83();extra7();sparks5();air6();airport();for(const b of billboards)board(...b);scattering();
+ ground10(active);drawSignals();drawWalkers();city8();life83();exhaust(active);wheelDust(active);
+ outside90();streetLayers(active);over10();chimney83();extra7();sparks5();air6();airport();for(const b of billboards)board(...b);scattering();
  base();
  for(let p of spray){
   let t=seconds-p.t;if(t<0||t>1.3)continue;let s=(t*2.7+.37)*p.s;
@@ -700,9 +715,9 @@ function frame(ms){
   cameraStep(dt);saveMoment()
  }else if(studioMode==='replay')replayStep(dt);
  if(!paused||resized||studioMode==='replay'){
-  sc=renderScale();if(!world8())scene();powder82();cloudDrift90();fogBeams81();shafts81();birds();if(!garage7(pos.x,pos.y))snowAir(paused&&studioMode!=='replay'?0:dt);veil8();atmosphere();
+  sc=renderScale();scene();powder82();cloudDrift90();fogBeams81();shafts81();birds();if(!garage7(pos.x,pos.y))snowAir(paused&&studioMode!=='replay'?0:dt);veil8();atmosphere();
   shoreTalk();vista7();finishLight();if(studioMode==='photo')photoGrade();
-  present();project8=false;resized=false;
+  present();resized=false;
   if(capture||writer)captureFrame();
   if(!paused&&(mapTime-=dt)<=0){info();updateSound();mapTime=.082}
  }

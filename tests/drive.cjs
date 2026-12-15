@@ -12,7 +12,7 @@ for(const f of scripts){
  if(f!=='scene.js')vm.runInContext(read(f),game,{filename:f})
 }
 vm.runInContext(`
-assert.equal(dests.length,34);
+assert.equal(dests.length,43);
 assert.equal(hot6,false);
 assert.equal(districtStart83,28);
 assert.equal(centres83.length,2);
@@ -22,7 +22,7 @@ for(const [name,x,y] of dests.slice(districtStart83))assert.equal(area83(x,y),na
 const current83=$('spots').querySelectorAll,buttons83=dests.map(()=>({}));
 $('spots').querySelectorAll=()=>buttons83;
 $('areas83').onclick();
-assert.equal(buttons83.filter(b=>!b.hidden).length,6);
+assert.equal(buttons83.filter(b=>!b.hidden).length,15);
 $('places7').onclick();
 assert.equal(buttons83.filter(b=>!b.hidden).length,7);
 $('spots').querySelectorAll=current83;
@@ -221,5 +221,25 @@ clearWrecks();reset6();
 assert(new Set(cars.map(c=>c.type90)).size>=9);
 for(const o of objects)if(o.t===0)assert(!wetBank90(o.x,o.y));
 for(const group of groves.values())for(const o of group)assert(!wetBank90(o.x,o.y));
-console.log('OK: patrol crash and escape, minor contact, rear-end crash, river banks, district map, mall access, store collisions, snowballs, retail geometry, snow packing, tyre spin, recovery, plow, wet road and lake reflections, twelve vehicle profiles, daylight, clouds, shadows, test-drive isolation, 3D car meshes, weather transitions, sleet, v6 save migration, M3 GTR, sprint, wash, fuel, vista, parking, lake meet, lamp and traffic light impacts, spawns, chain collision, side impact, player immunity, pursuit, drift, turbo');
+// The classic renderer is the only selectable world.
+assert.equal(typeof world8,'undefined');assert.equal(typeof renderer8,'undefined');
+toSpot(631,-166,0);assert.equal(eventKind(),'deck');
+for(const i of [1,2,0]){$('event7').onclick();assert.equal(deck10,i)}
+hot6=true;heat6=5;distance6=40;
+route6.push({x:671,y:-166,d:0},{x:631,y:-166,d:40});
+Object.assign(unit90,{active:true,d6:19,x:652,y:-166,v:12,a:-PI/2});
+for(let i=0;i<720;i++)chase6(.01,0,false);
+assert.equal(heat6,0);assert(!unit90.active&&cd6>0);
+toSpot(-82,59,0);heat6=5;distance6=70;route6.push({x:-82,y:129,d:0},{x:-82,y:59,d:70});
+Object.assign(unit90,{active:true,d6:48,x:-82,y:81,v:17,a:0});
+chase6(.01,15,false);assert(searchState10.heli&&searchState10.block);
+calm6();assert(!searchState10.heli&&!searchState10.block);
+const fence10=fixtures10.find(f=>f.type===2);Object.assign(pos,{x:fence10.x,y:fence10.y+1,a:0,vy:-16,vx:0});
+worldStep10(.01);assert(fence10.down);
+toSpot(2,27,0);const wreck10=cars.find(c=>!c.bus);
+Object.assign(wreck10,{x:2,y:33,a:0,v:10,hidden:false});
+crash5(pos,wreck10,0,-1,22,12,1,.41,0);response10(.25);
+assert(fire10.active&&medic6.active);clearWrecks();
+assert(lines10.length>0);
+console.log('OK: deck switching, garage escape, helicopter, roadblock, breakable fence, incident dispatch, patrol crash and escape, minor contact, rear-end crash, river banks, district map, mall access, store collisions, snowballs, retail geometry, snow packing, tyre spin, recovery, plow, wet road and lake reflections, twelve vehicle profiles, daylight, clouds, shadows, test-drive isolation, 3D car meshes, weather transitions, sleet, v6 save migration, M3 GTR, sprint, wash, fuel, vista, parking, lake meet, lamp and traffic light impacts, spawns, chain collision, side impact, player immunity, pursuit, drift, turbo');
 `,game,{timeout:15000})

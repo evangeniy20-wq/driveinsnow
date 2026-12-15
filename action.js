@@ -8,8 +8,8 @@ function hud5(){
 // Let the struck vehicle leave its lane. Only return it to traffic out of view.
 const wrecks=new Map();
 function restoreVehicle(c,initial){
- Object.assign(c,initial,{wreck:false,nextDent:0,damage:0,dent:0,spin:0,vx:0,vy:0});
- if(patrol6.includes(c)||c===medic6||c===tow7||c===rival7)c.active=false;
+ Object.assign(c,initial,{reported10:false,wreck:false,nextDent:0,damage:0,dent:0,spin:0,vx:0,vy:0});
+ if(c===fire10||patrol6.includes(c)||c===medic6||c===tow7||c===rival7)c.active=false;
  wrecks.delete(c)
 }
 function clearWrecks(){for(const [c,initial] of wrecks)restoreVehicle(c,initial)}

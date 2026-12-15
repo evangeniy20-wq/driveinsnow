@@ -12,7 +12,7 @@ function cycleMode(id,values,k){
  $(id).querySelector('span').textContent=values[next];return next
 }
 $('climate').onclick=()=>{climate=cycleMode('climate',climates,climate);report8();saveDrive()};
-$('lens').onclick=()=>{lens=cycleMode('lens',lensNames,lens);if(lens===6){if(gpu8&&!enabled8)$('space').onclick();rotateCam(-pos.a);manualUntil=0}
+$('lens').onclick=()=>{lens=cycleMode('lens',lensNames,lens);if(lens===6){rotateCam(-pos.a);manualUntil=0}
  else if(lens!==3)rotateCam(.754);resized=true;saveDrive()};
 $('radio').onclick=()=>{
  station=cycleMode('radio',stations.map(s=>s[0]),station);
@@ -121,7 +121,7 @@ function initSound(){
  let src=audio.createBufferSource();src.buffer=buffer;src.loop=true;src.start();
  function noise(f){let g=audio.createGain(),filter=audio.createBiquadFilter();filter.type='lowpass';filter.frequency.value=f;
  src.connect(filter);filter.connect(g);g.gain.value=0;g.connect(gain);return g}
- skidSound=noise(4200);wind=noise(1650);hit=noise(370);ambientInit(noise);voices7()
+ skidSound=noise(4200);wind=noise(1650);hit=noise(370);wind10=noise(710);ambientInit(noise);voices7()
 }
 // The first gesture unlocks the soundtrack. Use a single looping source
 // with independent gains so pausing and camera changes cannot restart it.
@@ -178,7 +178,7 @@ for(const button of ['takeCar','rescue','new','tour'])$(button).addEventListener
 function updateSound(){
  if(!sound||!audio)return;
  const t=audio.currentTime;
- ambientTick(t);mix7(t);
+ soundscape10(t);ambientTick(t);mix7(t);
  for(const {w,scale,v,i} of motor){
   const bass=[3,4,8,11].includes(model),high=[1,5,6,9].includes(model);
   v.gain.setTargetAtTime((bass?[.94,.5,.21,.066,.023]:high?[.72,.38,.28,.18,.1]:[.86,.31,.16,.11,.053])[i],t,.11);
@@ -383,7 +383,7 @@ function driveStep(dt){
   p.vx=fx*fwd+rx*side;p.vy=fy*fwd+ry*side;
  }
  p.x+=p.vx*dt;p.y+=p.vy*dt;
- curbs(p);
+ worldStep10(dt);curbs(p);
  for(const c of parked)contact(p,c);
  for(const c of cars)if(!c.hidden)contact(p,c);
  for(const c of service)if(c.active)contact(p,c);
@@ -487,7 +487,7 @@ function closeChart(){setPause(menuBefore)}
 $('map').onclick=$('atlas').onclick=openChart;$('exitMap').onclick=closeChart;
 dests.forEach(([s,x,y,a],k)=>{
  let b=document.createElement('button');b.innerHTML='<b>'+(k+1)+'</b>'+s;
- b.onclick=()=>{if(k>=15)unlock();if(k===12)railOffset=-3-seconds;if(k===13)flightOffset=15-seconds;toSpot(x,y,a);if(k>=districtStart83)districtCam83(k);$('streetName').textContent=s;announce(s)};
+ b.onclick=()=>{if(k>=15)unlock();if(k===12)railOffset=-3-seconds;if(k===13)flightOffset=15-seconds;toSpot(x,y,a);if(k>=start10)arrive10(k);else if(k>=districtStart83)districtCam83(k);$('streetName').textContent=s;announce(s)};
  $('spots').appendChild(b)
 });
 $('chart').onclick=e=>{

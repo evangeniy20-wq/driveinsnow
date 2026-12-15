@@ -3,7 +3,7 @@ const models=[['Север S','Седан',210],['Стрела R','Купе',310
  ['Рысь RS','Горячий хэтчбек',264],['Атлас GT','Гран-туризмо',385],['Полярник 4×4','Экспедиционный',340],
  ['Метеор V10','Суперкар',620],['Спутник','Минивэн',232],['Закат 72','Маслкар',406]];
 const palette=[['Лазурь','#4976c6'],['Рубин','#e54245'],['Фарфор','#ecf6ff'],['Графит','#333849'],['Мёд','#ffa441'],['Хвоя','#36b98f'],['Сирень','#b398f6']];
-const lensNames=['Кино','Плавная','Фикс.','Дрон','Погоня','Режиссёр','Горизонт'];
+const lensNames=['Кино','Плавная','Фикс.','Дрон','Погоня','Режиссёр','За рулём'];
 const fleet=models.map((m,i)=>({camber:0,kit:0,voice:0,neon:0,power:1,drive:[1,1,0,2,2,1,0,2,2,1,0,1][i],suspension:i===1?2:1,clearance:[3,4,8].includes(i)?2:[7,9].includes(i)?0:1,wheels:0,spoiler:0,glass:0,esp:i!==1,paint:[0,1,2,5,4,0,1,6,5,4,2,0][i],plate:'С77'+((17-i)%10)+'ЕВ77'}));
 Object.assign(fleet[5],{drive:1,paint:0,esp:false,clearance:0,spoiler:2,voice:1,plate:'М333ВМ77'});
 let model=0,engine=true,high=false,blink=0,preview=0,settled=0,shiftDip=0,lastGear=0,pitchMotion=0,rollMotion=0,rollRate=0,pitchRate=0;
@@ -166,7 +166,7 @@ for(const [id,val] of [['indL',-1],['hazard',2],['indR',1]])$(id).onclick=()=>{b
 function update(dt){
  cover90=clamp(cover90+dt*(storm*(1-air8.rain)*.006-air8.rain*.012),0,1);
  const v=pos.speed,config=fleet[model],stiff=[5.7,8.5,12][config.suspension];
- action5(dt);driveStep(dt);northStep(dt);winterStep(dt);snowStep82(dt);
+ response10(dt);action5(dt);driveStep(dt);northStep(dt);winterStep(dt);snowStep82(dt);
  const accel=clamp((pos.speed-v)/dt,-12,10);
  const roll=pos.steer*clamp(pos.speed/11,-1,1)*(1+.25*(config.clearance-1))*8/stiff;
  const rate=stiff*stiff;
@@ -273,6 +273,7 @@ function localLife(active){
    if(visible(xx,yy,4))animals90.push({x:xx,y:yy,dir,ownerX:x,ownerY:y+off,fur:['#bc8657','#adb3bb','#423531'][abs(round(x))%3]});
    continue
   }
+  if(visible(xx,yy,2))foot10(xx,yy,dir>0?2:0,true);
   strut(x,y+off,1,xx,yy,.39,.029,'#b59276');
   local(xx,yy,dir===1?PI:0);
   sprite(art.shade,0,0,.78,1.08,.88);

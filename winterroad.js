@@ -8,6 +8,8 @@ function resetSnow82(){
  a.marks.length=a.traffic.length=a.chips.length=0;pos.wheel82=0
 }
 function lane82(x,y){
+ if(abs(y-751)<40&&abs(x+615)<63)return min(abs(hypot((x+615)/45,(y-751)/24)-1)*31,x<-650?abs(y-751):99);
+ if(x>450&&x<505&&abs(y-404)<9)return abs(y-404);
  if(abs(x)<428&&abs(y)<428){
   const r=road(x,y);return min(r.h,r.v)
  }

@@ -30,7 +30,7 @@ function follow6(dt){
 }
 function onLake6(x,y){return hypot((x+231)/93,(y-545)/77)<1}
 function roadSlip6(){
- if(onLake6(pos.x,pos.y))return .91;
+ if(onLake6(pos.x,pos.y)||pos.y>350&&pos.y<665&&abs(pos.x+646-6*sin(pos.y*.043))<10)return .91;
  if(max(abs(pos.x),abs(pos.y))>420)return .11;
  const {v,h}=road(pos.x,pos.y);
  return min(v,h)>6.4?.4:wet6*.16
@@ -55,6 +55,7 @@ function unit6(type){
 for(let i=0;i<3;i++)patrol6.push(unit6('patrol'));
 const medic6=unit6('medic');
 function calm6(){
+ clearSearch10();
  heat6=arrest6=quiet6=0;resetImpacts90();
  for(const c of patrol6)if(!c.wreck)c.active=false
 }
@@ -72,6 +73,7 @@ function location6(d){
 function chase6(dt,speed,sliding){
  if(!hot6||cruise){if(heat6)calm6();route6.length=distance6=0;return}
  if(escape90(dt)||chase90.lost)return;
+ if(search10(dt,speed))return;
  const lastPoint=route6.at(-1),delta=lastPoint?hypot(pos.x-lastPoint.x,pos.y-lastPoint.y):0;
  if(!lastPoint||delta>.85){distance6+=delta;route6.push({x:pos.x,y:pos.y,d:distance6})}
  while(route6.length>2&&route6[1].d<distance6-290)route6.shift();
@@ -87,12 +89,12 @@ function chase6(dt,speed,sliding){
    if(chase90.lock>0||heat6<i*1.65||distance6<29+i*18||route6.length<2)continue;
    c.d6=distance6-28-i*18;c.active=true;c.v=16
   }
-  const gap=max(0,distance6-c.d6-5.8-i*6.6);
+  const gap=max(0,distance6-c.d6-(heat6>2.1?3.7:5.8)-i*6.6);
   c.v+=clamp(min(22+heat6*3.2,gap*1.1+speed*.97)-c.v,-14*dt,6*dt);
   c.d6+=min(gap,c.v*dt);
   const a=location6(c.d6),b=location6(c.d6+3);
   c.x=a.x;c.y=a.y;c.a=atan2(b.x-a.x,a.y-b.y);c.braking=gap<4;
-  close=min(close,hypot(pos.x-c.x,pos.y-c.y));
+  flank10(c,i);close=min(close,hypot(pos.x-c.x,pos.y-c.y));
   if(distance6-c.d6>180){c.active=false;heat6=max(0,heat6-1.6);chase90.lock=max(4,chase90.lock)}
  }
  if(quiet6>5||track||close>95&&quiet6>1.5)heat6=max(0,heat6-dt*(track||close>50?1.4:.55));
@@ -131,7 +133,7 @@ function northStep(dt){
  const speed=hypot(pos.vx,pos.vy),sliding=drift>.27&&pos.slip>1.5&&speed>4;
  if(sliding){chain6=min(8,chain6+dt);combo6+=dt*pos.slip*speed*1.5*(1+floor(chain6/2));driftTime6=1.6}
  else if(combo6&&(driftTime6-=dt)<0)bank6();
- const rough=(sin(pos.x*2.13)+cos(pos.y*3.2))*.016*(1+roadSlip6());
+ const rough=(sin(pos.x*2.13)+cos(pos.y*3.2))*.016*(1+roadSlip6()+snow82.depth*1.3);
  const k=[60,94,152][fleet[model].suspension];
  susp6.v+=dt*(k*(rough*min(speed*.12,1)-susp6.z)-Math.sqrt(k)*1.13*susp6.v);susp6.z+=susp6.v*dt;
  wet6+=(max(air8.rain,storm*.42)-wet6)*dt*.39;
@@ -296,7 +298,7 @@ function drawPart6(p){
 }
 function frost6(c){
  if(c.wreck)return;
- const t=min(.79,.12+storm*.43+seconds*.0016);
+ const t=min(.89,parkSnow90(c));
  local(c.x,c.y,c.a,1.47);sprite(art.fog,0,.08,2.25,2.73,t);
  local(c.x,c.y,c.a,.94);sprite(art.fog,0,-1.61,1.99,1.44,t*.75)
 }
@@ -324,7 +326,7 @@ function street6(active){
   if(!icy&&!quality&&wet6<.09)continue;
   flat(c.x,c.y);g.save();g.scale(1,-.46);g.translate(0,-1.35);
   const idx=(round((c.a+yaw)*100/TAU)%100+100)%100;
-  const pic=c===pos?frameCar(idx,model):paintCar(idx,c.color);
+  const pic=c===pos?frameCar(idx,model):trafficTile90(c,idx);
   sprite(pic,0,-.52,6.35,6.35,icy?.33:.08+.14*wet6);g.restore()
  }
 }
@@ -350,7 +352,7 @@ function sound6(t){
  if(!audio6)return;
  const {alarm,level,pan,amount,water,crunch}=audio6;
  let closest=63,side=0;
- for(const c of [medic6,...patrol6]){
+ for(const c of [fire10,medic6,...patrol6]){
   if(!c.active||c.wreck)continue;
   const dx=c.x-pos.x,dy=c.y-pos.y,d=hypot(dx,dy);
   if(d<closest){closest=d;side=clamp((dx*cs-dy*ss)/19,-1,1)}

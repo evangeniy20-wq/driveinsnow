@@ -3,7 +3,7 @@
 // All angles use game coordinates (+Y south), with east on the right at dawn.
 const sun81={hour:0,elevation:0,bearing:0,x:0,y:0,beam:0,cover:0,west:0,glow:0,occlusion:1};
 let cloud81=null,ray81=null,rayPower81=.68,demo81=false;
-function horizon81(){return lens===6&&!!gpu8&&enabled8}
+function horizon81(){return false}
 function updateSun81(h){
  const v=sun81,span=clamp((h-6.15)/12.6,0,1);
  v.hour=h;v.elevation=Math.sin(span*PI);v.bearing=PI*(1+.47*cos(PI*span));

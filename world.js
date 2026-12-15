@@ -1,4 +1,5 @@
 'use strict';
+const baking8=false,project8=false,cpu8=false,crowd8=[],scale8=()=>sc,screen8=(...a)=>visible(...a);
 const $=id=>document.getElementById(id), PI=Math.PI,TAU=PI*2, {cos,sin,abs,min,max,hypot,round,floor,atan2,exp}=Math;
 const clamp=(v,l,h)=>Math.max(l,Math.min(v,h)),rand=(a,b)=>a+Math.random()*(b-a);
 const block=84, edge=5, lim=edge*block, span=lim*2, pitch=.60, lift=Math.sqrt(1-pitch*pitch); let yaw=.754, cs=cos(yaw),ss=sin(yaw);
